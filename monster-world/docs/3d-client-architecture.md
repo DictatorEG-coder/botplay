@@ -1,0 +1,42 @@
+# MONSTER WORLD — 3D Client Architecture
+
+## Product target
+A portrait-first 3D creature-collection game delivered through Telegram Mini Apps. The client should feel like a native mobile game while remaining a web application. A responsive layout may offer landscape later, but portrait is the approved default.
+
+## Runtime proposal
+- Babylon.js WebGL engine for the first 3D implementation, with capability checks before scene creation.
+- GLB/glTF for original creature, rig, animation, environment, and prop assets.
+- KTX2/Basis texture compression where supported; meshopt compression for geometry where the asset pipeline supports it.
+- Keep the existing Cloudflare Worker and D1 as the authoritative API/data layer. The client only renders and sends player actions; it must not decide battle rewards, hatch rolls, or economy outcomes.
+
+## Progressive delivery
+1. Boot shell: HTML/CSS, tiny loader, runtime bootstrap, manifest version.
+2. First-play bundle: island scene, player camera, starter creature, core animation clips, touch HUD.
+3. Deferred bundles: additional species, habitats, buildings, battle arenas, VFX, audio, and later regions.
+4. Download bundles on demand, report progress, retry failed requests, and cache by immutable content hash.
+5. Keep a small playable fallback path if WebGL or storage is unavailable; never block the whole game on optional assets.
+
+## Portrait interaction
+- Portrait camera composition with safe-area-aware HUD.
+- Left-thumb movement/drag area where movement is needed; right-side contextual action controls.
+- Tap-to-select creatures and buildings; pinch/drag camera only when it does not conflict with gameplay controls.
+- Large hit targets and reduced-motion / low-quality settings.
+
+## Visual quality bar
+- Rigged creatures with authored idle, walk, run, turn, eat, sleep, happy, hurt, attack, and hatch animations as appropriate.
+- Animation blending and state transitions; no single static SVG standing in for a creature.
+- Real lighting and shadow strategy with quality tiers; VFX are pooled and budgeted.
+- Camera easing, subtle environmental motion, and clear interaction feedback.
+
+## Performance and reliability
+- Detect WebGL renderer, max texture size, device memory hints (when available), and viewport dimensions.
+- Quality tiers: high / balanced / low; default conservatively on constrained devices.
+- Lazy-load nonessential bundles; dispose unused scene resources; cap concurrent downloads.
+- Cache immutable assets and version the manifest. Handle quota errors and cache eviction.
+- Measure first interactive time, frame time, memory pressure, and asset download size on actual devices.
+
+## Security and compatibility
+- Keep Telegram initData validation and existing session-token flow.
+- All state-changing operations continue through authenticated Worker endpoints.
+- Never ship BOT_TOKEN, SESSION_SECRET, or other secrets in client assets.
+- Keep existing API response contracts stable while the 3D client is introduced.
