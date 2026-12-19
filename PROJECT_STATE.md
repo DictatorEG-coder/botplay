@@ -1,0 +1,38 @@
+# MONSTER WORLD — PROJECT_STATE
+
+Updated: 2026-12-19
+
+## Current baseline
+- Production Worker: botplay at https://botplay.bndf1562.workers.dev.
+- Telegram Mini App: @Al3abi_Dictator_bot, short name monster_world.
+- Cloudflare root: monster-world/server; static client: monster-world/client.
+- D1 database binding: DB; existing schema and game API are retained.
+- Existing systems include authentication, resources, eggs/hatching, monsters, battles, island/farm/building, breeding, training, and progression.
+- Existing client is a 2D HTML/CSS/JavaScript interface with SVG placeholder creatures. It is not yet a 3D game client.
+
+## Approved direction
+- Portrait-first mobile game; portrait is the default and landscape is not forced.
+- Original 3D creature-collection and island-building game inspired by the genre and feature set of Dragon Mania Legends.
+- High-quality creature animation, expressive idle behavior, camera movement, lighting, shadows, VFX, touch controls, hatching, breeding, exploration, and battles.
+- Progressive asset delivery: small boot shell first, then essential scene assets, then optional regions, creatures, and VFX on demand.
+- Cache versioned assets locally where browser storage permits; show download progress and recover gracefully from interrupted downloads.
+- Preserve existing game APIs, D1 data, authentication, and progression unless a migration is explicitly designed and tested.
+
+## Constraints
+- Do not copy proprietary APK files, models, textures, sounds, maps, or code from Dragon Mania Legends or any reference game.
+- Reference videos guide animation quality, camera feel, pacing, and interaction—not extraction of protected assets.
+- Do not replace production main or deploy until the new branch is reviewed and tested.
+- Do not remove existing gameplay features. Never commit secrets or bot tokens.
+
+## Delivery phases
+1. Baseline audit and architecture (in progress).
+2. 3D runtime proof-of-concept: portrait camera, touch-safe controls, device capability detection, loading states, one original test creature, one small island scene.
+3. Asset pipeline: GLB models, compressed textures, animation clips, versioned manifest, chunked downloads, cache and retry.
+4. Gameplay integration: bind 3D presentation to existing state/actions; keep authoritative gameplay on the Worker.
+5. Quality pass: animation blending, lighting/shadows, VFX/audio, accessibility, low-memory fallback, performance profiling.
+6. Automated tests, manual Telegram Mini App test, review, then merge/deploy only after approval.
+
+## Current status
+- Created working branch: feature/monster-world-3d-foundation.
+- No production files changed and no production deployment performed.
+- Baseline confirms the current client uses 2D SVG creatures; the 3D runtime and progressive asset pipeline still need implementation.
