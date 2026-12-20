@@ -36,6 +36,7 @@ Updated: 2026-12-20
 - Created working branch: feature/monster-world-3d-foundation.
 - Added a client-side progressive asset loader with manifest validation, bounded concurrency, retry, optional SHA-256 verification, download progress events, Cache Storage versioning, and old-cache cleanup.
 - Wired the starter-island bundle into scene startup and added the loader to the client syntax-check workflow.
-- Manifest bundle lists are currently empty: no original GLB creature or island asset files have been published yet. The visible creature remains a procedural placeholder.
+- Upgraded the starter creature into an articulated original ember-drake prototype with parented head/neck, three tail joints, pivoted wings, four legs, horns, muzzle, eyes, nostrils, and an idle animation cycle.
+- This is still procedural geometry, not a rigged GLB asset. Manifest bundle lists remain empty; authored production creature models, textures, and animation clips still need to be created and published.
 - No production files changed and no production deployment performed.
 - Baseline confirms the current client uses 2D SVG creatures; the 3D runtime and progressive asset pipeline still need implementation.
