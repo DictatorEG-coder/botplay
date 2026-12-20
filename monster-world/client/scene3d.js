@@ -199,11 +199,42 @@
       if(p&&e)hud.textContent=p.name+" "+p.hp+"/"+p.maxhp+"  ⚔  "+e.name+" "+e.hp+"/"+e.maxhp;
     };
     updateHud();
-    scene.metadata={battleRigs:[playerRig,enemyRig],updateHud,lastLogSignature:(()=>{const log=window.MW?.getBattleLog?.()||[];return log.length+":"+JSON.stringify(log[log.length-1]||null);})()};
+    const effectMat=material("battle projectile","#f3c76a",.28);
+    effectMat.emissiveColor=new B.Color3(.95,.42,.12);
+    const projectile=B.MeshBuilder.CreateSphere("battle projectile",{diameter:.42,segments:low?8:12},scene);
+    projectile.material=effectMat;projectile.isVisible=false;
+    const impactMat=material("battle impact","#fff0a0",.25);
+    impactMat.emissiveColor=new B.Color3(.9,.68,.22);
+    const impact=B.MeshBuilder.CreateTorus("battle impact ring",{diameter:1.05,thickness:.1,tessellation:low?12:24},scene);
+    impact.material=impactMat;impact.rotation.x=Math.PI/2;impact.isVisible=false;
+    const meta={battleRigs:[playerRig,enemyRig],updateHud,lastLogSignature:(()=>{const log=window.MW?.getBattleLog?.()||[];return log.length+":"+JSON.stringify(log[log.length-1]||null);})(),effect:null};
+    meta.trigger=(entry)=>{
+      const from=entry?.who==="p"?new B.Vector3(-2.15,1.35,0):new B.Vector3(2.15,1.35,0);
+      const to=entry?.who==="p"?new B.Vector3(2.15,.85,0):new B.Vector3(-2.15,.85,0);
+      const actor=entry?.who==="p"?playerRig:enemyRig;
+      const element=entry?.el||actor.element;
+      const color=palettes[element]||palettes.Fire;
+      effectMat.diffuseColor=B.Color3.FromHexString(color[1]);
+      effectMat.emissiveColor=B.Color3.FromHexString(color[0]);
+      projectile.position.copyFrom(from);projectile.isVisible=!!entry?.dmg;
+      impact.position.copyFrom(to);impact.position.y=.08;impact.isVisible=false;
+      meta.effect={from,to,elapsed:0,duration:.34,actor,originX:actor.root.position.x};
+      if(entry?.heal){impactMat.diffuseColor=new B.Color3(.35,.95,.58);impactMat.emissiveColor=new B.Color3(.15,.8,.38);impact.position.copyFrom(from);impact.position.y=.08;impact.isVisible=true;}
+    };
+    scene.metadata=meta;
     engine.runRenderLoop(()=>{
       if(!scene?.activeCamera)return;
-      tick+=Math.min(engine.getDeltaTime()/1000,.05);
+      const dt=Math.min(engine.getDeltaTime()/1000,.05);tick+=dt;
       animateCreature(playerRig,tick,0);animateCreature(enemyRig,tick,1.7);
+      const fx=meta.effect;
+      if(fx){
+        fx.elapsed+=dt;const t=Math.min(1,fx.elapsed/fx.duration),smooth=t*t*(3-2*t);
+        projectile.position=B.Vector3.Lerp(fx.from,fx.to,smooth);
+        projectile.scaling.setAll(.55+Math.sin(t*Math.PI)*.7);
+        fx.actor.root.position.x=fx.originX+(fx.actor===playerRig?1:-1)*Math.sin(t*Math.PI)*.42;
+        impact.position.copyFrom(fx.to);impact.position.y=.08;impact.scaling.setAll(.35+t*1.25);impact.isVisible=t>.72;
+        if(t>=1){projectile.isVisible=false;impact.isVisible=false;fx.actor.root.position.x=fx.originX;meta.effect=null;}
+      }
       scene.render();
     });
     root.dataset.quality=quality;root.dataset.ready="true";
@@ -347,10 +378,7 @@
       const log=window.MW?.getBattleLog?.()||[],meta=scene.metadata,last=log[log.length-1];
       const signature=log.length+":"+JSON.stringify(last||null);
       if(last&&signature!==meta.lastLogSignature){
-        const actor=last.who==="p"?meta.battleRigs[0]:meta.battleRigs[1];
-        const original=actor.root.position.x,direction=last.who==="p"?1:-1;
-        actor.root.position.x=original+direction*.48;
-        setTimeout(()=>{if(actor?.root)actor.root.position.x=original;},220);
+        meta.trigger?.(last);
         meta.lastLogSignature=signature;
       }
       meta.updateHud?.();
