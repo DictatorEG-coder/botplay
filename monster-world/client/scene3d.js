@@ -19,13 +19,13 @@
   };
   function script(src, kind) {
     if (kind === "runtime" && window.BABYLON) return Promise.resolve();
-    if (kind === "loaders" && window.BABYLON?.SceneLoader) return Promise.resolve();
+    if (kind === "loaders" && window.BABYLON?.GLTFFileLoader) return Promise.resolve();
     const existing = kind === "runtime" ? runtimePromise : loaderPromise;
     if (existing) return existing;
     const promise = new Promise((resolve, reject) => {
       const node = document.createElement("script");
       node.src = src; node.async = true;
-      node.onload = resolve;
+      node.onload = () => { if (kind === "loaders" && !window.BABYLON?.GLTFFileLoader) reject(new Error("glTF loader did not register")); else resolve(); };
       node.onerror = () => reject(new Error("Unable to load 3D module"));
       document.head.appendChild(node);
     });
