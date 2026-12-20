@@ -39,82 +39,122 @@
     m.roughness = roughness;
     return m;
   }
-  function makeCreature(species, elementOverride, x = .25, z = -.55, facing = 0) {
-    const B = BABYLON;
+  function makeCreature(species, elementOverride, x = .25, z = -.55, facing = 0, stage = 1) {
+    const B = BABYLON, id=String(species||"").toLowerCase();
     const speciesData = window.MW?.getData?.()?.species?.[species];
     const element = elementOverride || speciesData?.el || "Fire";
     const colors = palettes[element] || palettes.Fire;
     const role = speciesData?.role || "striker";
-    const bodyMat = material("creature scales", colors[0], .48);
-    const bellyMat = material("creature belly", colors[1], .72);
-    const darkMat = material("creature accents", colors[2], .6);
-    const hornMat = material("creature horns", colors[3], .4);
-    const eyeMat = material("creature eyes", "#fff9e8", .25);
-    const pupilMat = material("creature pupils", "#211b27", .25);
-    const wingMat = material("creature wings", colors[2], .7);
-    const root = new B.TransformNode("creature root", scene);
-    root.position.set(x,0,z); root.rotation.y=facing;
-    const sphere = (name,diameter,pos,scale,mat,parent=root) => {
-      const mesh=B.MeshBuilder.CreateSphere(name,{diameter,segments:quality==="low"?10:16},scene);
-      mesh.position.copyFrom(pos); mesh.scaling.copyFrom(scale); mesh.material=mat; mesh.parent=parent;
-      return mesh;
+    const bird=["galeowl","stormtalon","frostnib","pyrovane"].includes(id);
+    const aquatic=["bubbleback","tidecaller","leviathorn"].includes(id);
+    const moth=["gloomoth"].includes(id);
+    const deer=["thornfawn","sunstag","sproutle"].includes(id);
+    const golem=["mossgolem","terragnash","pebbleroo"].includes(id);
+    const feline=["duskavel","sigilcat","sparkit"].includes(id);
+    const tank=role==="tank"||golem;
+    const bodyMat=material("creature scales",colors[0],.48),bellyMat=material("creature belly",colors[1],.72);
+    const darkMat=material("creature accents",colors[2],.6),hornMat=material("creature horns",colors[3],.4);
+    const eyeMat=material("creature eyes","#fff9e8",.25),pupilMat=material("creature pupils","#211b27",.25);
+    const wingMat=material("creature wings",colors[2],.7),glowMat=material("creature glow",colors[1],.3);
+    const root=new B.TransformNode("creature root",scene);
+    root.position.set(x,0,z);root.rotation.y=facing;
+    root.scaling.setAll(stage>=3?1.12:stage===2?1:.9);
+    const sphere=(name,diameter,pos,scale,mat,parent=root)=>{
+      const mesh=B.MeshBuilder.CreateSphere(name,{diameter,segments:quality==="low"?8:14},scene);
+      mesh.position.copyFrom(pos);mesh.scaling.copyFrom(scale);mesh.material=mat;mesh.parent=parent;return mesh;
     };
-    const cone = (name,height,diameter,pos,rot,mat,parent=root) => {
-      const mesh=B.MeshBuilder.CreateCylinder(name,{height,diameterTop:0,diameterBottom:diameter,tessellation:8},scene);
-      mesh.position.copyFrom(pos); mesh.rotation.copyFrom(rot); mesh.material=mat; mesh.parent=parent;
-      return mesh;
+    const cone=(name,height,diameter,pos,rot,mat,parent=root)=>{
+      const mesh=B.MeshBuilder.CreateCylinder(name,{height,diameterTop:0,diameterBottom:diameter,tessellation:quality==="low"?6:9},scene);
+      mesh.position.copyFrom(pos);mesh.rotation.copyFrom(rot);mesh.material=mat;mesh.parent=parent;return mesh;
     };
-    sphere("torso",1.55,new B.Vector3(0,1.02,0),new B.Vector3(1.02,.78,1.28),bodyMat);
-    sphere("chest",.92,new B.Vector3(0,.94,-.63),new B.Vector3(.78,.82,.55),bellyMat);
-    sphere("rump",.94,new B.Vector3(0,.91,.72),new B.Vector3(.86,.78,.78),bodyMat);
-    const neck=new B.TransformNode("neck pivot",scene); neck.position.set(0,1.27,-.78); neck.parent=root;
-    sphere("neck",.76,new B.Vector3(0,.18,-.18),new B.Vector3(.7,.8,.85),bodyMat,neck);
-    const head=new B.TransformNode("head pivot",scene); head.position.set(0,1.58,-1.08); head.parent=root;
-    sphere("head",.9,new B.Vector3(0,.12,-.2),new B.Vector3(.94,.8,1.05),bodyMat,head);
-    sphere("muzzle",.54,new B.Vector3(0,-.08,-.62),new B.Vector3(.9,.58,.72),bellyMat,head);
-    for (const side of [-1,1]) {
-      sphere("nostril",.075,new B.Vector3(side*.18,-.02,-.91),new B.Vector3(1,.7,.55),darkMat,head);
+    const width=tank?1.2:bird?.78:role==="speedster"?.82:1;
+    const torsoY=tank?.92:bird?1.05:1.02;
+    sphere("torso",1.55,new B.Vector3(0,torsoY,0),new B.Vector3(width,tank?.88:.78,bird?1.08:1.28),bodyMat);
+    sphere("chest",.92,new B.Vector3(0,.94,-.63),new B.Vector3(tank?.92:.78,.82,.55),bellyMat);
+    sphere("rump",.94,new B.Vector3(0,.91,.72),new B.Vector3(tank?1.02:.86,.78,.78),bodyMat);
+    const neck=new B.TransformNode("neck pivot",scene);neck.position.set(0,1.27,-.78);neck.parent=root;
+    sphere("neck",.76,new B.Vector3(0,.18,-.18),new B.Vector3(bird?.58:.7,bird?1:.8,.85),bodyMat,neck);
+    const head=new B.TransformNode("head pivot",scene);head.position.set(0,1.58,-1.08);head.parent=root;
+    sphere("head",.9,new B.Vector3(0,.12,-.2),new B.Vector3(bird?.82:.94,bird?.92:.8,1.05),bodyMat,head);
+    if(bird){
+      cone("beak",.48,.36,new B.Vector3(0,-.06,-.79),new B.Vector3(Math.PI/2,0,0),hornMat,head);
+      if(id==="pyrovane"||id==="galeowl")for(let i=-1;i<=1;i++)cone("feather crest",.48,.16,new B.Vector3(i*.18,.62,.02),new B.Vector3(0,0,i*.2),glowMat,head);
+    }else{
+      sphere("muzzle",.54,new B.Vector3(0,-.08,-.62),new B.Vector3(.9,.58,.72),bellyMat,head);
+    }
+    for(const side of [-1,1]){
+      if(!bird)sphere("nostril",.075,new B.Vector3(side*.18,-.02,-.91),new B.Vector3(1,.7,.55),darkMat,head);
       sphere("eye socket",.28,new B.Vector3(side*.34,.24,-.52),new B.Vector3(.9,1,.62),darkMat,head);
       sphere("eye",.19,new B.Vector3(side*.35,.25,-.56),new B.Vector3(.9,1,.65),eyeMat,head);
       sphere("pupil",.105,new B.Vector3(side*.36,.25,-.615),new B.Vector3(.8,1,.6),pupilMat,head);
-      if (role !== "mage") cone("horn",.42,.2,new B.Vector3(side*.3,.57,-.08),new B.Vector3(0,0,side*-.24),hornMat,head);
-      cone("cheek spike",.28,.14,new B.Vector3(side*.43,-.02,.05),new B.Vector3(0,0,side*.8),hornMat,head);
+      if(deer){
+        cone("antler main",.9,.17,new B.Vector3(side*.3,.68,-.02),new B.Vector3(0,0,side*-.12),hornMat,head);
+        if(quality!=="low")for(let j=0;j<2;j++)cone("antler tine",.42,.1,new B.Vector3(side*(.3+j*.08),.9+j*.17,-.02),new B.Vector3(0,0,side*(j?-.9:.85)),hornMat,head);
+      }else if(!bird&&!moth&&role!=="mage")cone("horn",.42,.2,new B.Vector3(side*.3,.57,-.08),new B.Vector3(0,0,side*-.24),hornMat,head);
+      if(feline)sphere("ear",.28,new B.Vector3(side*.48,.54,.02),new B.Vector3(.55,1.4,.55),darkMat,head);
+      if(moth)cone("antenna",.48,.09,new B.Vector3(side*.2,.62,-.02),new B.Vector3(0,0,side*.42),hornMat,head);
+    }
+    if(aquatic){
+      for(let i=0;i<3;i++){
+        const fin=sphere("dorsal fin",.55,new B.Vector3(0,.52+i*.05,.2+i*.42),new B.Vector3(.16,.95,.65),glowMat);
+        fin.rotation.x=.22;
+      }
+      for(const side of [-1,1]){
+        const fin=sphere("side fin",.62,new B.Vector3(side*.76,.88,.12),new B.Vector3(.12,.8,.95),glowMat);
+        fin.rotation.z=side*.42;
+      }
+      if(id==="bubbleback"){
+        const shell=sphere("bubbleback shell",1.25,new B.Vector3(0,1.52,.28),new B.Vector3(1.08,.58,1.05),darkMat);
+        shell.rotation.x=-.12;
+        if(quality!=="low")for(let i=-1;i<=1;i++)sphere("shell plate",.34,new B.Vector3(i*.36,1.85,.28),new B.Vector3(1,.25,1),hornMat);
+      }
+    }
+    if(golem){
+      for(const side of [-1,1]){
+        const plate=sphere("stone shoulder plate",.72,new B.Vector3(side*.82,1.48,-.18),new B.Vector3(.68,.55,.72),darkMat);
+        plate.rotation.z=side*.24;
+        if(quality!=="low")sphere("stone rune",.2,new B.Vector3(side*1.02,1.52,-.55),new B.Vector3(.35,.35,.18),glowMat);
+      }
     }
     const tail=[];
     let parent=root;
     for(let i=0;i<(quality==="low"?2:3);i++){
       const pivot=new B.TransformNode("tail joint "+i,scene);
-      pivot.position.set(0,i===0?.91:0,i===0?1.05:.57); pivot.parent=parent;
+      pivot.position.set(0,i===0?.91:0,i===0?1.05:.57);pivot.parent=parent;
       const seg=B.MeshBuilder.CreateCylinder("tail segment "+i,{height:.78,diameterTop:.12-i*.025,diameterBottom:.3-i*.055,tessellation:8},scene);
-      seg.rotation.x=Math.PI/2; seg.position.z=.38; seg.material=i===2?darkMat:bodyMat; seg.parent=pivot;
-      tail.push(pivot); parent=pivot;
+      seg.rotation.x=Math.PI/2;seg.position.z=.38;seg.material=i===2?darkMat:bodyMat;seg.parent=pivot;
+      tail.push(pivot);parent=pivot;
     }
-    sphere("tail tip",.3,new B.Vector3(0,0,.72),new B.Vector3(.55,.5,1.35),darkMat,parent);
+    if(aquatic){
+      const fluke=sphere("tail fluke",.7,new B.Vector3(0,0,.82),new B.Vector3(1.8,.16,.72),glowMat,parent);
+      fluke.rotation.y=Math.PI/2;
+    }else sphere("tail tip",.3,new B.Vector3(0,0,.72),new B.Vector3(.55,.5,1.35),darkMat,parent);
     const wings=[];
     for(const side of [-1,1]){
-      const pivot=new B.TransformNode("wing pivot",scene); pivot.position.set(side*.63,1.35,.02); pivot.parent=root;
-      const membrane=sphere("wing membrane",1,new B.Vector3(side*.48,0,-.08),new B.Vector3(.95,.12,.68),wingMat,pivot);
+      const pivot=new B.TransformNode("wing pivot",scene);pivot.position.set(side*(moth?.72:.63),moth?1.45:1.35,.02);pivot.parent=root;
+      const span=moth?1.18:bird?.82:.95;
+      const membrane=sphere("wing membrane",1,new B.Vector3(side*span*.5,0,-.08),new B.Vector3(span,.12,moth?1.02:.68),wingMat,pivot);
       membrane.rotation.z=side*-.18;
-      const tip=sphere("wing tip",.62,new B.Vector3(side*.95,.03,.18),new B.Vector3(.9,.1,.55),wingMat,pivot);
+      const tip=sphere("wing tip",.62,new B.Vector3(side*span,.03,.18),new B.Vector3(.9,.1,.55),wingMat,pivot);
       tip.rotation.z=side*-.38;
-      if(quality!=="low") for(let j=0;j<3;j++){
+      if(quality!=="low")for(let j=0;j<(moth?4:3);j++){
         const rib=B.MeshBuilder.CreateCylinder("wing rib",{height:.72+j*.08,diameter:.04,tessellation:5},scene);
-        rib.position.set(side*(.45+j*.24),.035,-.32+j*.22); rib.rotation.z=side*(Math.PI/2-.25-j*.2); rib.material=hornMat; rib.parent=pivot;
+        rib.position.set(side*(.45+j*.24),.035,-.32+j*.22);rib.rotation.z=side*(Math.PI/2-.25-j*.2);rib.material=hornMat;rib.parent=pivot;
       }
       wings.push(pivot);
     }
     const legs=[];
-    for(const side of [-1,1]) for(const z of [-.58,.72]){
-      const pivot=new B.TransformNode("leg pivot",scene); pivot.position.set(side*.56,.77,z); pivot.parent=root;
-      sphere("thigh",.48,new B.Vector3(0,-.18,0),new B.Vector3(.72,1,.85),bodyMat,pivot);
-      sphere("foot",.34,new B.Vector3(0,-.43,-.06),new B.Vector3(1.15,.55,1.2),darkMat,pivot);
-      if(quality!=="low") for(let c=-1;c<=1;c++) cone("claw",.16,.085,new B.Vector3(c*.105,-.46,-.22),new B.Vector3(Math.PI/2,0,0),hornMat,pivot);
+    for(const side of [-1,1])for(const legZ of [-.58,.72]){
+      const pivot=new B.TransformNode("leg pivot",scene);pivot.position.set(side*(tank?.68:.56),tank?.72:.77,legZ);pivot.parent=root;
+      sphere("thigh",tank?.56:.48,new B.Vector3(0,-.18,0),new B.Vector3(.72,tank?1.12:1,.85),bodyMat,pivot);
+      sphere("foot",.34,new B.Vector3(0,-.43,-.06),new B.Vector3(tank?1.35:1.15,.55,1.2),darkMat,pivot);
+      if(quality!=="low")for(let c=-1;c<=1;c++)cone("claw",.16,.085,new B.Vector3(c*.105,-.46,-.22),new B.Vector3(Math.PI/2,0,0),hornMat,pivot);
       legs.push(pivot);
     }
-    const shadow=B.MeshBuilder.CreateDisc("creature contact shadow",{radius:.9,tessellation:20},scene);
-    shadow.rotation.x=Math.PI/2; shadow.position.set(x,.045,z); shadow.scaling.x=1.2;
+    const shadow=B.MeshBuilder.CreateDisc("creature contact shadow",{radius:tank?1.08:.9,tessellation:16},scene);
+    shadow.rotation.x=Math.PI/2;shadow.position.set(x,.045,z);shadow.scaling.x=tank?1.35:1.2;
     shadow.material=material("creature shadow","#52634c");
-    return {root,head,neck,tail,wings,legs,bodyMat,bellyMat,darkMat,wingMat,shadow,element};
+    return {root,head,neck,tail,wings,legs,bodyMat,bellyMat,darkMat,wingMat,shadow,element,role,species:id};
   }
   function animateCreature(parts,time,phase=0) {
     if(!parts)return;
@@ -151,8 +191,8 @@
       pillar.position.set(x,.7,z);pillar.material=crystalMat;
       if(!low){const glow=new B.PointLight("arena beacon light "+i,new B.Vector3(x,1.1,z),scene);glow.diffuse=new B.Color3(.25,.65,.9);glow.intensity=.35;glow.range=4;}
     }
-    const playerRig=makeCreature(player.species_id||"starter-ember",player.el||player.element||"Fire",-2.15,0,-Math.PI/2);
-    const enemyRig=makeCreature(enemy.species_id||"starter-ember",enemy.el||enemy.element||"Water",2.15,0,Math.PI/2);
+    const playerRig=makeCreature(player.species_id||"emberpup",player.el||player.element||"Fire",-2.15,0,-Math.PI/2,player.stage||1);
+    const enemyRig=makeCreature(enemy.species_id||"bubbleback",enemy.el||enemy.element||"Water",2.15,0,Math.PI/2,enemy.stage||1);
     const hud=document.createElement("div");hud.className="mw-battle-status";hud.dataset.mwBattleStatus="1";root.appendChild(hud);
     const updateHud=()=>{
       const state=window.MW?.getBattle?.(),p=state?.player?.[state?.active?.player||0],e=state?.enemy?.[state?.active?.enemy||0];
@@ -253,7 +293,7 @@
     }
     const monster=(window.MW?.getState?.()?.monsters||[])[0];
     const species=monster?.species_id||"starter-ember";
-    creatureParts=makeCreature(species); rig=creatureParts;
+    creatureParts=makeCreature(species,monster?.el, .25,-.55,0,monster?.stage||1); rig=creatureParts;
     if(shadows){[island,turf,path,...shadowCasters].forEach(mesh=>{shadows.addShadowCaster(mesh);mesh.receiveShadows=true;});}
     const clouds=[];
     if(!low) for(let i=0;i<3;i++){
