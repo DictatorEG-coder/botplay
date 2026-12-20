@@ -73,36 +73,70 @@
       const rock=B.MeshBuilder.CreateSphere("shore rock",{diameter:.42+((i%3)*.12),segments:8},scene);
       rock.position.set(x,.08,z); rock.scaling.y=.55; rock.material=stone;
     }
-    // Original stylized placeholder creature: a rig-like procedural mesh, ready to be replaced by a GLB character.
-    const body = B.MeshBuilder.CreateSphere("starter creature body", { diameter: 1.5, segments: 20 }, scene);
-    body.scaling = new B.Vector3(1.05, .82, 1.22); body.position.set(.25, .9, -.55);
-    const bodyMat = mat("ember creature", "#e8793e", .62); body.material = bodyMat;
-    const belly = B.MeshBuilder.CreateSphere("creature belly", { diameter: .92, segments: 16 }, scene);
-    belly.scaling = new B.Vector3(.95,.78,.45); belly.position.set(.25,.72,-1.02); belly.material=mat("belly", "#f5c477");
-    const head = B.MeshBuilder.CreateSphere("creature head", { diameter: .92, segments: 18 }, scene);
-    head.position.set(.25,1.62,-1.22); head.material=bodyMat;
-    const eyeMat=mat("eyes", "#fffdf1"), pupil=mat("pupils", "#26202a");
-    for (const x of [-.02,.52]) {
-      const eye=B.MeshBuilder.CreateSphere("eye",{diameter:.2,segments:12},scene); eye.position.set(x,1.68,-1.62); eye.material=eyeMat;
-      const p=B.MeshBuilder.CreateSphere("pupil",{diameter:.095,segments:10},scene); p.position.set(x+.015,1.67,-1.705); p.material=pupil;
+    // Original articulated ember-drake prototype. All parts are parented to pivots so the idle cycle reads as a creature, not floating primitives.
+    const bodyMat=mat("ember scales","#d96532",.48), bellyMat=mat("warm under-scales","#f2bd78",.72), darkMat=mat("deep scale accents","#8f3d2d",.6), hornMat=mat("ivory horns","#f8dfad",.4), eyeMat=mat("bright eyes","#fff7dc",.25), pupilMat=mat("dark pupils","#241b22",.25), wingMat=mat("wing leather","#a94332",.72), clawMat=mat("claws","#e9d5b5",.45);
+    const rootRig=new B.TransformNode("ember drake rig",scene); rootRig.position.set(.25,0,-.55);
+    const makeSphere=(name,diameter,position,scaling,material,parent=rootRig)=>{
+      const m=B.MeshBuilder.CreateSphere(name,{diameter,segments:16},scene);
+      m.position.copyFrom(position);m.scaling.copyFrom(scaling);m.material=material;m.parent=parent;return m;
+    };
+    const makeCone=(name,height,diameter,position,rotation,material,parent=rootRig)=>{
+      const m=B.MeshBuilder.CreateCylinder(name,{height,diameterTop:0,diameterBottom:diameter,tessellation:9},scene);
+      m.position.copyFrom(position);m.rotation.copyFrom(rotation);m.material=material;m.parent=parent;return m;
+    };
+    const body=makeSphere("drake torso",1.55,new B.Vector3(0,1.02,0),new B.Vector3(1.02,.78,1.28),bodyMat);
+    makeSphere("drake chest",.92,new B.Vector3(0,.94,-.63),new B.Vector3(.78,.82,.55),bellyMat);
+    makeSphere("drake rump",.94,new B.Vector3(0,.91,.72),new B.Vector3(.86,.78,.78),bodyMat);
+    const neck=new B.TransformNode("neck pivot",scene);neck.position.set(0,1.27,-.78);neck.parent=rootRig;
+    const neckMesh=makeSphere("neck",.76,new B.Vector3(0,.18,-.18),new B.Vector3(.7,.8,.85),bodyMat,neck);
+    const headPivot=new B.TransformNode("head pivot",scene);headPivot.position.set(0,1.58,-1.08);headPivot.parent=rootRig;
+    makeSphere("drake head",.9,new B.Vector3(0,.12,-.2),new B.Vector3(.94,.8,1.05),bodyMat,headPivot);
+    makeSphere("muzzle",.54,new B.Vector3(0,-.08,-.62),new B.Vector3(.9,.58,.72),bellyMat,headPivot);
+    for(const side of [-1,1]){
+      makeSphere("nostril",.075,new B.Vector3(side*.18,-.02,-.91),new B.Vector3(1,.7,.55),darkMat,headPivot);
+      makeSphere("eye socket",.28,new B.Vector3(side*.34,.24,-.52),new B.Vector3(.9,1,.62),darkMat,headPivot);
+      makeSphere("eye",.19,new B.Vector3(side*.35,.25,-.56),new B.Vector3(.9,1,.65),eyeMat,headPivot);
+      makeSphere("pupil",.105,new B.Vector3(side*.36,.25,-.615),new B.Vector3(.8,1,.6),pupilMat,headPivot);
+      makeCone("brow horn",.42,.2,new B.Vector3(side*.3,.57,-.08),new B.Vector3(0,0,side*-.24),hornMat,headPivot);
+      makeCone("cheek spike",.28,.14,new B.Vector3(side*.43,-.02,.05),new B.Vector3(0,0,side*.8),hornMat,headPivot);
     }
-    const hornMat=mat("horns", "#f8d99b");
-    for (const x of [-.08,.58]) {
-      const h=B.MeshBuilder.CreateCylinder("horn",{height:.42,diameterTop:0,diameterBottom:.18,tessellation:8},scene);
-      h.position.set(x,2.05,-1.18); h.rotation.z=x<.2?-.25:.25; h.material=hornMat;
+    // Tail is a three-joint chain with tapered segments and a spade tip.
+    const tailJoints=[];
+    let tailParent=rootRig;
+    for(let i=0;i<3;i++){
+      const pivot=new B.TransformNode("tail joint "+i,scene);
+      pivot.position.set(0,i===0?.91:0,i===0?1.05:.57);pivot.parent=tailParent;
+      const seg=B.MeshBuilder.CreateCylinder("tail segment "+i,{height:.78,diameterTop:.12-i*.025,diameterBottom:.3-i*.055,tessellation:10},scene);
+      seg.rotation.x=Math.PI/2;seg.position.z=.38;seg.material=i===2?darkMat:bodyMat;seg.parent=pivot;
+      tailJoints.push(pivot);tailParent=pivot;
     }
-    wingL=B.MeshBuilder.CreateSphere("left wing",{diameter:1,segments:12},scene);
-    wingL.scaling=new B.Vector3(.95,.12,.58); wingL.position.set(-.7,1.12,-.45); wingL.rotation.z=-.35; wingL.material=mat("wing membrane", "#c85d37");
-    wingR=B.MeshBuilder.CreateSphere("right wing",{diameter:1,segments:12},scene);
-    wingR.scaling=new B.Vector3(.95,.12,.58); wingR.position.set(1.2,1.12,-.45); wingR.rotation.z=.35; wingR.material=wingL.material;
-    tail=B.MeshBuilder.CreateCylinder("tail",{height:1.05,diameterTop:.08,diameterBottom:.28,tessellation:10},scene);
-    tail.position.set(.25,.72,.55); tail.rotation.x=Math.PI/2.4; tail.material=bodyMat;
-    const feet=[];
-    for (const x of [-.28,.78]) for (const z of [-.15,.65]) {
-      const f=B.MeshBuilder.CreateSphere("foot",{diameter:.34,segments:10},scene);
-      f.scaling=new B.Vector3(1,.62,1.2); f.position.set(x,.28,z); f.material=bodyMat; feet.push(f);
+    makeSphere("tail spade",.3,new B.Vector3(0,0,.72),new B.Vector3(.55,.5,1.35),darkMat,tailParent);
+    // Wing pivots allow a full flap instead of scaling two detached blobs.
+    const wings=[];
+    for(const side of [-1,1]){
+      const pivot=new B.TransformNode(side<0?"left wing pivot":"right wing pivot",scene);
+      pivot.position.set(side*.63,1.35,.02);pivot.parent=rootRig;
+      const upper=B.MeshBuilder.CreateSphere("wing upper", {diameter:1,segments:14},scene);
+      upper.scaling.set(.95,.12,.68);upper.position.set(side*.48,0,-.08);upper.rotation.z=side*-.18;upper.material=wingMat;upper.parent=pivot;
+      const tip=B.MeshBuilder.CreateSphere("wing tip",{diameter:.62,segments:12},scene);
+      tip.scaling.set(.9,.1,.55);tip.position.set(side*.95,.03,.18);tip.rotation.z=side*-.38;tip.material=wingMat;tip.parent=pivot;
+      for(let j=0;j<3;j++){
+        const rib=B.MeshBuilder.CreateCylinder("wing finger",{height:.72+j*.08,diameter:.045,tessellation:6},scene);
+        rib.position.set(side*(.45+j*.24),.035,-.32+j*.22);rib.rotation.z=side*(Math.PI/2-.25-j*.2);rib.material=hornMat;rib.parent=pivot;
+      }
+      wings.push({pivot,side});
     }
-    creature={body,head,feet,baseY:.9};
+    // Four articulated legs, with small ivory claws.
+    const legs=[];
+    for(const side of [-1,1])for(const z of [-.58,.72]){
+      const pivot=new B.TransformNode("leg pivot",scene);pivot.position.set(side*.56,.77,z);pivot.parent=rootRig;
+      makeSphere("drake thigh",.48,new B.Vector3(0,-.18,0),new B.Vector3(.72,1,.85),bodyMat,pivot);
+      makeSphere("drake foot",.34,new B.Vector3(0,-.43,-.06),new B.Vector3(1.15,.55,1.2),darkMat,pivot);
+      for(let c=-1;c<=1;c++)makeCone("toe claw",.16,.085,new B.Vector3(c*.105,-.46,-.22),new B.Vector3(Math.PI/2,0,0),clawMat,pivot);
+      legs.push({pivot,side,z});
+    }
+    creature={body,rootRig,headPivot,neck,tailJoints,legs,baseY:0};
+    wings.forEach((w,i)=>{if(i===0)wingL=w.pivot;else wingR=w.pivot;});
     const shadow=B.MeshBuilder.CreateDisc("soft creature shadow",{radius:.9,tessellation:24},scene);
     shadow.rotation.x=Math.PI/2; shadow.position.set(.25,.045,-.55); shadow.scaling.x=1.2; shadow.material=mat("shadow","#52634c");
     // Keep real-time shadows on the main island props; the ocean stays unshadowed.
@@ -120,12 +154,17 @@
     engine.runRenderLoop(()=>{
       if(!scene || !scene.activeCamera) return;
       frame += engine.getDeltaTime()/1000;
-      body.position.y=.9+Math.sin(frame*2.1)*.075;
-      head.rotation.z=Math.sin(frame*1.25)*.045;
-      wingL.rotation.z=-.35+Math.sin(frame*4.1)*.18;
-      wingR.rotation.z=.35-Math.sin(frame*4.1)*.18;
-      tail.rotation.z=Math.sin(frame*1.6)*.12;
-      feet.forEach((f,i)=>{f.position.y=.28+Math.max(0,Math.sin(frame*2.1+i*Math.PI))*0.045});
+      creature.rootRig.position.y=.035+Math.sin(frame*2.05)*.055;
+      creature.rootRig.rotation.y=Math.sin(frame*.72)*.055;
+      creature.headPivot.rotation.y=Math.sin(frame*1.15)*.11;
+      creature.headPivot.rotation.x=Math.sin(frame*1.7)*.035;
+      creature.neck.rotation.x=Math.sin(frame*1.4)*.035;
+      wingL.rotation.x=-.12+Math.sin(frame*3.25)*.28;
+      wingR.rotation.x=.12-Math.sin(frame*3.25)*.28;
+      wingL.rotation.z=-.18+Math.sin(frame*3.25)*.16;
+      wingR.rotation.z=.18-Math.sin(frame*3.25)*.16;
+      creature.tailJoints.forEach((joint,i)=>{joint.rotation.y=Math.sin(frame*1.45-i*.55)*(.12+i*.045);});
+      creature.legs.forEach((leg,i)=>{leg.pivot.rotation.x=Math.sin(frame*2.05+i*Math.PI/2)*.045;});
       clouds.forEach((c,i)=>{c.position.x=-5+((frame*.18+i*4)%13)});
       scene.render();
     });
