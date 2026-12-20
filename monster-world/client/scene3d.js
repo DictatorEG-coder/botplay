@@ -159,7 +159,7 @@
       if(p&&e)hud.textContent=p.name+" "+p.hp+"/"+p.maxhp+"  ⚔  "+e.name+" "+e.hp+"/"+e.maxhp;
     };
     updateHud();
-    scene.metadata={battleRigs:[playerRig,enemyRig],updateHud,lastLogSignature:JSON.stringify((window.MW?.getBattleLog?.()||[]).slice(-1)[0]||null)};
+    scene.metadata={battleRigs:[playerRig,enemyRig],updateHud,lastLogSignature:(()=>{const log=window.MW?.getBattleLog?.()||[];return log.length+":"+JSON.stringify(log[log.length-1]||null);})()};
     engine.runRenderLoop(()=>{
       if(!scene?.activeCamera)return;
       tick+=Math.min(engine.getDeltaTime()/1000,.05);
@@ -274,7 +274,7 @@
     const battleRoot=$("#mw-battle-scene");
     if(battleRoot&&scene?.metadata?.battleRigs){
       const log=window.MW?.getBattleLog?.()||[],meta=scene.metadata,last=log[log.length-1];
-      const signature=JSON.stringify(last||null);
+      const signature=log.length+":"+JSON.stringify(last||null);
       if(last&&signature!==meta.lastLogSignature){
         const actor=last.who==="p"?meta.battleRigs[0]:meta.battleRigs[1];
         const original=actor.root.position.x,direction=last.who==="p"?1:-1;
@@ -307,9 +307,14 @@
     if(engine)engine.stopRenderLoop();
     scene?.dispose(); engine?.dispose();
     window.removeEventListener("resize",resizeHandler);
-    engine=null;scene=null;canvas=null;rig=null;creatureParts=null;
-    const root=$("#mw-scene");
-    if(root){root.dataset.mounted="0";root.dataset.ready="";root.querySelector("canvas")?.remove();root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");}
+    const root=activeRoot;
+    if(root){
+      root.dataset.mounted="0";root.dataset.ready="";
+      root.querySelector("canvas")?.remove();
+      root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");
+      root.classList.remove("mw-scene-ready","mw-scene-error");
+    }
+    activeRoot=null;engine=null;scene=null;canvas=null;rig=null;creatureParts=null;currentSpecies="";
   }
   async function mount(){
     const root=$("#mw-scene")||$("#mw-battle-scene");
@@ -328,7 +333,7 @@
         try{await loader.loadBundle("starter-island");}catch(error){console.warn("Starter island assets skipped:",error);}
       }
       await script(RUNTIME,"runtime");
-      if(token!==mountToken||$("#mw-scene")!==root)return;
+      if(token!==mountToken||($("#mw-scene")||$("#mw-battle-scene"))!==root)return;
       status(root,"Building your island…");
       if(root.id==="mw-battle-scene"){
         buildBattle(root);
