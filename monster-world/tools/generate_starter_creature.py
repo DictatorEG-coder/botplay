@@ -134,7 +134,10 @@ def add_action(rig, name, frames, rotations):
             bone.rotation_mode = "XYZ"
             bone.rotation_euler = euler
             bone.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone_name)
-    action.frame_range = (frames[0][0], frames[-1][0])
+    track = rig.animation_data.nla_tracks.new()
+    track.name = name
+    track.strips.new(name, frames[0][0], action)
+    rig.animation_data.action = None
     for curve in action.fcurves:
         for key in curve.keyframe_points:
             key.interpolation = "BEZIER"
