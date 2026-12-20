@@ -1,0 +1,46 @@
+{
+  "version": "0.1.0",
+  "delivery": "progressive",
+  "runtime": {
+    "engine": "Babylon.js",
+    "version": "CDN latest stable",
+    "format": "WebGL"
+  },
+  "bundles": [
+    {
+      "id": "boot",
+      "required": true,
+      "description": "HTML shell, loader and runtime bootstrap",
+      "assets": []
+    },
+    {
+      "id": "starter-island",
+      "required": true,
+      "description": "Procedural starter island and starter creature proof of concept",
+      "assets": []
+    },
+    {
+      "id": "creatures-pack-01",
+      "required": false,
+      "description": "Original rigged GLB creatures and animation clips",
+      "assets": []
+    },
+    {
+      "id": "islands-pack-01",
+      "required": false,
+      "description": "Additional island regions, habitats and buildings",
+      "assets": []
+    },
+    {
+      "id": "battle-vfx-01",
+      "required": false,
+      "description": "Combat arena, skill effects and audio",
+      "assets": []
+    }
+  ],
+  "cache": {
+    "strategy": "immutable-content-hash",
+    "maxConcurrentDownloads": 2,
+    "retry": 2
+  }
+}
