@@ -39,6 +39,10 @@
     hemi.intensity = 0.82; hemi.groundColor = new B.Color3(0.28, 0.25, 0.18);
     const sun = new B.DirectionalLight("mw-sun", new B.Vector3(-0.5, -1, 0.35), scene);
     sun.position = new B.Vector3(7, 12, -6); sun.intensity = 1.15;
+    const shadows = new B.ShadowGenerator(1024, sun);
+    shadows.useBlurExponentialShadowMap = true;
+    shadows.blurKernel = 12;
+    shadows.bias = 0.0005;
     const sand = mat("warm island edge", "#b68a54"), grass = mat("lush grass", "#6da64c"), leaf = mat("leaf green", "#347a42"), trunk = mat("tree trunk", "#79502e"), stone = mat("stone", "#8a9692"), roof = mat("terracotta roof", "#b95f42"), wall = mat("warm plaster", "#ead6a5"), water = mat("lagoon", "#45a9c3", 0.3);
     const island = B.MeshBuilder.CreateCylinder("island base", { diameter: 12, height: 1.25, tessellation: 64 }, scene);
     island.position.y = -0.65; island.material = sand;
@@ -101,6 +105,11 @@
     creature={body,head,feet,baseY:.9};
     const shadow=B.MeshBuilder.CreateDisc("soft creature shadow",{radius:.9,tessellation:24},scene);
     shadow.rotation.x=Math.PI/2; shadow.position.set(.25,.045,-.55); shadow.scaling.x=1.2; shadow.material=mat("shadow","#52634c");
+    // Keep real-time shadows on the main island props; the ocean stays unshadowed.
+    scene.meshes.forEach(mesh => {
+      if (mesh === sea) return;
+      try { shadows.addShadowCaster(mesh); mesh.receiveShadows = true; } catch (_) {}
+    });
     // Gentle environmental movement.
     const clouds=[];
     for(let i=0;i<3;i++){
