@@ -40,3 +40,28 @@ A portrait-first 3D creature-collection game delivered through Telegram Mini App
 - All state-changing operations continue through authenticated Worker endpoints.
 - Never ship BOT_TOKEN, SESSION_SECRET, or other secrets in client assets.
 - Keep existing API response contracts stable while the 3D client is introduced.
+
+## Progressive asset manifest and loader
+
+The client loads `assets/manifest.json` through `asset-loader.js`. Each bundle is fetched only when requested. Asset entries use this shape:
+
+```json
+{
+  "id": "starter-creature",
+  "url": "./models/starter-creature.glb",
+  "mime": "model/gltf-binary",
+  "bytes": 850000,
+  "sha256": "lowercase-hex-sha256",
+  "optional": false
+}
+```
+
+- `id` is a stable bundle-local identifier; `url` is resolved relative to the manifest.
+- `sha256` is optional, but recommended for every published binary asset.
+- `bytes` is an estimate used for progress when the server does not provide Content-Length.
+- Cache Storage uses a versioned cache name. Bump the manifest `version` whenever asset contents change; old version caches are cleaned after the new manifest is read.
+- Downloads are limited by `cache.maxConcurrentDownloads`, retried, and reported through the `mw:asset-progress` browser event.
+- Optional assets may fail without blocking the bundle; required assets fail the bundle.
+- `MWAssets.loadBundle(id)` returns a map of cached/downloaded Responses. `MWAssets.assetUrl(bundleId, assetId)` creates a Blob URL suitable for a GLB loader.
+
+**Current limitation:** the checked-in manifest intentionally has empty asset arrays. The downloader/cache plumbing is implemented, but no original production GLB models, animation clips, textures, or VFX have been authored and published yet. The scene therefore retains its procedural proof-of-concept creature until those assets exist.
