@@ -22,6 +22,8 @@ jobs:
       - name: Run existing game and API tests
         working-directory: monster-world/server
         run: npm test
+      - name: Check Blender asset generator syntax
+        run: python -m py_compile monster-world/tools/generate_starter_creature.py
       - name: Check client JavaScript syntax
         run: |
           node --check monster-world/client/asset-loader.js
