@@ -1,6 +1,6 @@
 # MONSTER WORLD — PROJECT_STATE
 
-Updated: 2026-12-19
+Updated: 2026-12-20
 
 ## Current baseline
 - Production Worker: botplay at https://botplay.bndf1562.workers.dev.
@@ -34,5 +34,8 @@ Updated: 2026-12-19
 
 ## Current status
 - Created working branch: feature/monster-world-3d-foundation.
+- Added a client-side progressive asset loader with manifest validation, bounded concurrency, retry, optional SHA-256 verification, download progress events, Cache Storage versioning, and old-cache cleanup.
+- Wired the starter-island bundle into scene startup and added the loader to the client syntax-check workflow.
+- Manifest bundle lists are currently empty: no original GLB creature or island asset files have been published yet. The visible creature remains a procedural placeholder.
 - No production files changed and no production deployment performed.
 - Baseline confirms the current client uses 2D SVG creatures; the 3D runtime and progressive asset pipeline still need implementation.
