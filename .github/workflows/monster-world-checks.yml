@@ -24,5 +24,6 @@ jobs:
         run: npm test
       - name: Check client JavaScript syntax
         run: |
+          node --check monster-world/client/asset-loader.js
           node --check monster-world/client/scene3d.js
           node --check monster-world/client/features.js
