@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const CDN = "https://cdn.babylonjs.com/babylon.js";
-  let loading = null, engine = null, scene = null, canvas = null, creature = null, wingL = null, wingR = null, tail = null, frame = 0, lastState = null;
+  let loading = null, engine = null, scene = null, canvas = null, creature = null, wingL = null, wingR = null, tail = null, frame = 0, lastState = null, quality = "low";
   const $ = s => document.querySelector(s);
   const status = (el, msg) => { const n = el?.querySelector("[data-mw-loading]"); if (n) n.textContent = msg; };
   function loadRuntime() {
@@ -58,7 +58,7 @@
       const crown = B.MeshBuilder.CreateSphere("tree crown", { diameter: 1.45 * scale, segments: 10 }, scene);
       crown.position.set(x, 1.45 * scale, z); crown.scaling.y = 0.95; crown.material = leaf;
     }
-    [[-4,-1,1],[-3.7,2,.8],[3.7,-2,.9],[4,1,1.05],[1.6,4,.75],[-1.8,4,.8]].forEach(p => tree(...p));
+    const treePositions = [[-4,-1,1],[-3.7,2,.8],[3.7,-2,.9],[4,1,1.05],[1.6,4,.75],[-1.8,4,.8]];\n    (low ? treePositions.slice(0,4) : treePositions).forEach(p => tree(...p));
     function house(x, z, scale = 1) {
       const base = B.MeshBuilder.CreateBox("island cottage", { width: 1.7*scale, height: 1.35*scale, depth: 1.5*scale }, scene);
       base.position.set(x, 0.72*scale, z); base.material = wall;
@@ -68,7 +68,7 @@
       door.position.set(x, .42*scale, z-.79*scale); door.material = trunk;
     }
     house(2.1, 1.45, .85); house(-2.2, -2.05, .68);
-    for (let i=0;i<9;i++) {
+    for (let i=0;i<(low?6:9);i++) {
       const a=i*Math.PI*2/9, x=Math.cos(a)*4.8, z=Math.sin(a)*4.8;
       const rock=B.MeshBuilder.CreateSphere("shore rock",{diameter:.42+((i%3)*.12),segments:8},scene);
       rock.position.set(x,.08,z); rock.scaling.y=.55; rock.material=stone;
@@ -103,7 +103,7 @@
     // Tail is a three-joint chain with tapered segments and a spade tip.
     const tailJoints=[];
     let tailParent=rootRig;
-    for(let i=0;i<3;i++){
+    for(let i=0;i<(low?1:3);i++){
       const pivot=new B.TransformNode("tail joint "+i,scene);
       pivot.position.set(0,i===0?.91:0,i===0?1.05:.57);pivot.parent=tailParent;
       const seg=B.MeshBuilder.CreateCylinder("tail segment "+i,{height:.78,diameterTop:.12-i*.025,diameterBottom:.3-i*.055,tessellation:10},scene);
@@ -169,7 +169,42 @@
       scene.render();
     });
     window.addEventListener("resize",()=>engine?.resize(),{passive:true});
-    root.dataset.ready="true";
+    root.dataset.ready="true";\n    root.dataset.quality=quality;
+  }
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src; script.async = true;
+      script.onload = resolve; script.onerror = () => reject(new Error("3D model loader unavailable"));
+      document.head.appendChild(script);
+    });
+  }
+  async function loadGlbCreature() {
+    if (!window.MWAssets || !scene || !creature) return false;
+    try {
+      const manifest = await window.MWAssets.manifest();
+      const bundle = manifest.bundles.find(item => item.id === "creatures-starter");
+      const asset = bundle?.assets?.find(item => item.id === "starter-creature-glb" && item.format === "glb");
+      if (!asset) return false;
+      await window.MWAssets.loadBundle("creatures-starter");
+      if (!BABYLON.SceneLoader) await loadScript("https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js");
+      const url = await window.MWAssets.assetUrl("creatures-starter", asset.id);
+      try {
+        const imported = await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene);
+        const meshes = imported.meshes.filter(mesh => mesh !== scene.meshes[0] && mesh.getTotalVertices?.() > 0);
+        if (!meshes.length) throw new Error("GLB contains no renderable meshes");
+        const container = new BABYLON.TransformNode("starter GLB creature", scene);
+        meshes.forEach(mesh => { mesh.parent = container; });
+        container.position.set(.25, 0, -.55);
+        container.scaling.setAll(Number(asset.scale) > 0 ? Number(asset.scale) : 1);
+        creature.rootRig.setEnabled(false);
+        creature.glbRoot = container;
+        return true;
+      } finally { URL.revokeObjectURL(url); }
+    } catch (error) {
+      console.warn("Starter GLB unavailable; retaining original procedural creature:", error);
+      return false;
+    }
   }
   async function mount() {
     const root=$("#mw-scene");
