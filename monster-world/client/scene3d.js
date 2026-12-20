@@ -2,7 +2,7 @@
   "use strict";
   const RUNTIME = "https://cdn.babylonjs.com/babylon.js";
   const LOADERS = "https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js";
-  let runtimePromise = null, loaderPromise = null, engine = null, scene = null, canvas = null;
+  let runtimePromise = null, loaderPromise = null, engine = null, scene = null, canvas = null, activeRoot = null;
   let rig = null, creatureParts = null, quality = "low", mountToken = 0, tick = 0, currentSpecies = "";
   const $ = selector => document.querySelector(selector);
   const palettes = {
@@ -313,7 +313,10 @@
   }
   async function mount(){
     const root=$("#mw-scene")||$("#mw-battle-scene");
-    if(!root||root.dataset.mounted==="1")return;
+    if(!root)return;
+    if(activeRoot===root&&root.dataset.mounted==="1")return;
+    if(activeRoot&&activeRoot!==root)dispose();
+    activeRoot=root;
     root.dataset.mounted="1";const token=++mountToken;
     quality=lowTier()?"low":((Number(navigator.deviceMemory)||0)>=8&&(Number(navigator.hardwareConcurrency)||0)>=8?"high":"balanced");
     canvas=document.createElement("canvas");canvas.className="mw-canvas";canvas.setAttribute("aria-label","3D island");
