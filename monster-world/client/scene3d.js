@@ -183,12 +183,12 @@
     if (!window.MWAssets || !scene || !creature) return false;
     try {
       const manifest = await window.MWAssets.manifest();
-      const bundle = manifest.bundles.find(item => item.id === "creatures-starter");
+      const bundle = manifest.bundles.find(item => item.id === "creatures-pack-01");
       const asset = bundle?.assets?.find(item => item.id === "starter-creature-glb" && item.format === "glb");
       if (!asset) return false;
-      await window.MWAssets.loadBundle("creatures-starter");
+      await window.MWAssets.loadBundle("creatures-pack-01");
       if (!BABYLON.SceneLoader) await loadScript("https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js");
-      const url = await window.MWAssets.assetUrl("creatures-starter", asset.id);
+      const url = await window.MWAssets.assetUrl("creatures-pack-01", asset.id);
       try {
         const imported = await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene);
         const meshes = imported.meshes.filter(mesh => mesh !== scene.meshes[0] && mesh.getTotalVertices?.() > 0);
