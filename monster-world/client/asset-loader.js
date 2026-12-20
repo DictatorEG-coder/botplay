@@ -1,139 +1,108 @@
 (() => {
   "use strict";
-  const MANIFEST_URL = "./assets/manifest.json";
-  const DB_NAME = "monster-world-assets";
-  const CACHE_PREFIX = "mw-assets-";
-  const active = new Map();
-  let manifestPromise = null;
-  const emit = detail => window.dispatchEvent(new CustomEvent("mw:asset-progress", { detail }));
-  const safeId = value => /^[a-z0-9][a-z0-9._-]{0,95}$/i.test(value || "");
-  async function manifest() {
-    if (manifestPromise) return manifestPromise;
-    manifestPromise = fetch(MANIFEST_URL, { cache: "no-cache" }).then(async response => {
-      if (!response.ok) throw new Error("Asset manifest unavailable (" + response.status + ")");
-      const data = await response.json();
-      if (!data || !Array.isArray(data.bundles) || !data.version) throw new Error("Invalid asset manifest");
-      for (const bundle of data.bundles) {
-        if (!safeId(bundle.id) || !Array.isArray(bundle.assets)) throw new Error("Invalid asset bundle");
-        for (const asset of bundle.assets) {
-          if (!safeId(asset.id) || typeof asset.url !== "string") throw new Error("Invalid asset entry");
-          const url = new URL(asset.url, new URL(MANIFEST_URL, location.href));
-          if (!/^https?:$/.test(url.protocol)) throw new Error("Unsupported asset URL");
-          asset.resolvedUrl = url.href;
+  const MANIFEST_URL="./assets/manifest.json", PREFIX="mw-assets-", active=new Map();
+  let manifestTask=null;
+  const emit=detail=>window.dispatchEvent(new CustomEvent("mw:asset-progress",{detail}));
+  const safeId=value=>typeof value==="string"&&/^[a-z0-9][a-z0-9._-]{0,95}$/i.test(value);
+  const digest=async(buffer,expected)=>{
+    if(!expected)return true;
+    if(!crypto.subtle)throw new Error("SHA-256 verification is unavailable");
+    const bytes=await crypto.subtle.digest("SHA-256",buffer);
+    const hex=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+    return hex===String(expected).replace(/^sha256-/i,"").toLowerCase();
+  };
+  async function manifest(){
+    if(manifestTask)return manifestTask;
+    manifestTask=fetch(MANIFEST_URL,{cache:"no-cache"}).then(async response=>{
+      if(!response.ok)throw new Error("Asset manifest unavailable: "+response.status);
+      const data=await response.json();
+      if(!data||!Array.isArray(data.bundles)||!data.version||data.bundles.length>40)throw new Error("Invalid asset manifest");
+      const bundleIds=new Set();let total=0;
+      for(const bundle of data.bundles){
+        if(!safeId(bundle.id)||bundleIds.has(bundle.id)||!Array.isArray(bundle.assets)||bundle.assets.length>250)throw new Error("Invalid asset bundle");
+        bundleIds.add(bundle.id);const ids=new Set();
+        for(const asset of bundle.assets){
+          if(!safeId(asset.id)||ids.has(asset.id)||typeof asset.url!=="string")throw new Error("Invalid asset entry");
+          ids.add(asset.id);
+          const url=new URL(asset.url,new URL(MANIFEST_URL,location.href));
+          if(url.protocol!=="https:"&&url.origin!==location.origin)throw new Error("External assets must use HTTPS");
+          if(url.username||url.password)throw new Error("Asset URL credentials are not allowed");
+          const size=Number(asset.bytes)||0;
+          if(size<0||size>64*1024*1024)throw new Error("Asset exceeds 64 MB");
+          total+=size;if(total>150*1024*1024)throw new Error("Manifest exceeds 150 MB");
+          asset.resolvedUrl=url.href;
         }
       }
       return data;
-    }).catch(error => { manifestPromise = null; throw error; });
-    return manifestPromise;
+    }).catch(error=>{manifestTask=null;throw error;});
+    return manifestTask;
   }
-  const cacheName = version => CACHE_PREFIX + version;
-  async function cachedResponse(asset, cache) {
-    if (!("caches" in window)) return null;
-    return cache.match(asset.resolvedUrl);
+  const cacheName=version=>PREFIX+version;
+  async function getCached(asset,cache){
+    if(!cache)return null;
+    try{
+      const response=await cache.match(asset.resolvedUrl);
+      if(!response)return null;
+      if(asset.sha256&&!await digest(await response.clone().arrayBuffer(),asset.sha256)){
+        await cache.delete(asset.resolvedUrl);return null;
+      }
+      return response;
+    }catch(error){console.warn("Asset cache read skipped:",error);return null;}
   }
-  async function digestMatches(buffer, expected) {
-    if (!expected) return true;
-    if (!crypto.subtle) throw new Error("This browser cannot verify asset integrity");
-    const digest = await crypto.subtle.digest("SHA-256", buffer);
-    const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-    return hex.toLowerCase() === String(expected).replace(/^sha256-/, "").toLowerCase();
-  }
-  async function fetchAsset(asset, cache, bundleId, index, total) {
-    const cached = await cachedResponse(asset, cache);
-    if (cached) {
-      emit({ bundle: bundleId, asset: asset.id, loaded: asset.bytes || 0, total: asset.bytes || 0, cached: true, index, count: total });
-      return cached;
-    }
-    let lastError;
-    const attempts = Math.max(1, Math.min(4, Number(asset.retries ?? 2) + 1));
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      try {
-        const response = await fetch(asset.resolvedUrl, { mode: "cors", credentials: "omit", cache: "no-cache" });
-        if (!response.ok) throw new Error("Asset request failed (" + response.status + ")");
-        const reader = response.body?.getReader();
-        let buffer;
-        if (reader) {
-          const chunks = []; let loaded = 0;
-          while (true) {
-            const part = await reader.read();
-            if (part.done) break;
-            chunks.push(part.value); loaded += part.value.byteLength;
-            emit({ bundle: bundleId, asset: asset.id, loaded, total: Number(response.headers.get("content-length")) || asset.bytes || 0, cached: false, index, count: total });
-          }
-          buffer = new Uint8Array(loaded);
-          let offset = 0;
-          for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.byteLength; }
-        } else {
-          const raw = await response.arrayBuffer();
-          if (raw.byteLength > 64 * 1024 * 1024) throw new Error("Asset exceeds the 64 MB download limit");
-          buffer = new Uint8Array(raw);
-        }
-        if (!await digestMatches(buffer, asset.sha256)) throw new Error("Asset integrity check failed: " + asset.id);
-        const stored = new Response(buffer, { status: 200, headers: { "content-type": asset.mime || response.headers.get("content-type") || "application/octet-stream", "cache-control": "public, max-age=31536000, immutable", "x-mw-version": (await manifest()).version } });
-        if (cache) {
-          try { await cache.put(asset.resolvedUrl, stored.clone()); }
-          catch (cacheError) { console.warn("MONSTER WORLD could not cache asset; using downloaded copy:", cacheError); }
-        }
-        emit({ bundle: bundleId, asset: asset.id, loaded: buffer.byteLength, total: buffer.byteLength, cached: false, complete: true, index, count: total });
+  async function fetchOne(asset,cache,bundle,index,count){
+    const cached=await getCached(asset,cache);
+    if(cached){emit({bundle,asset:asset.id,cached:true,loaded:asset.bytes||0,total:asset.bytes||0,index,count});return cached;}
+    let lastError;const attempts=Math.max(1,Math.min(4,Number(asset.retries??2)+1));
+    for(let attempt=0;attempt<attempts;attempt++){
+      try{
+        const response=await fetch(asset.resolvedUrl,{mode:"cors",credentials:"omit",cache:"no-cache"});
+        if(!response.ok)throw new Error("Asset request failed: "+response.status);
+        const declared=Number(response.headers.get("content-length"))||0;
+        if(declared>64*1024*1024)throw new Error("Asset exceeds 64 MB");
+        const raw=await response.arrayBuffer();
+        if(raw.byteLength>64*1024*1024)throw new Error("Asset exceeds 64 MB");
+        if(!await digest(raw,asset.sha256))throw new Error("Asset integrity check failed: "+asset.id);
+        const stored=new Response(raw,{status:200,headers:{"content-type":asset.mime||response.headers.get("content-type")||"application/octet-stream","cache-control":"public,max-age=31536000,immutable","x-mw-version":(await manifest()).version}});
+        if(cache){try{await cache.put(asset.resolvedUrl,stored.clone());}catch(error){console.warn("Asset cache write skipped:",error);}}
+        emit({bundle,asset:asset.id,loaded:raw.byteLength,total:raw.byteLength,complete:true,index,count});
         return stored;
-      } catch (error) {
-        lastError = error;
-        if (attempt + 1 < attempts) await new Promise(resolve => setTimeout(resolve, 350 * (attempt + 1)));
-      }
+      }catch(error){lastError=error;if(attempt+1<attempts)await new Promise(resolve=>setTimeout(resolve,300*(attempt+1)));}
     }
-    throw lastError || new Error("Asset download failed: " + asset.id);
+    throw lastError||new Error("Asset download failed");
   }
-  async function runLimited(items, limit, task) {
-    let cursor = 0;
-    const workers = Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, async () => {
-      while (cursor < items.length) {
-        const index = cursor++;
-        await task(items[index], index);
-      }
-    });
-    await Promise.all(workers);
-  }
-  async function loadBundle(bundleId) {
-    if (active.has(bundleId)) return active.get(bundleId);
-    const task = (async () => {
-      const data = await manifest();
-      const bundle = data.bundles.find(item => item.id === bundleId);
-      if (!bundle) throw new Error("Unknown asset bundle: " + bundleId);
-      let cache = null;
-      if ("caches" in window) {
-        try { cache = await caches.open(cacheName(data.version)); }
-        catch (cacheError) { console.warn("MONSTER WORLD Cache Storage unavailable; downloading without persistent cache:", cacheError); }
-      }
-      const results = new Map();
-      const assets = bundle.assets.filter(asset => !asset.optional || asset.enabled === true);
-      emit({ bundle: bundleId, phase: "start", count: assets.length, loaded: 0, total: assets.reduce((sum, a) => sum + (Number(a.bytes) || 0), 0) });
-      try {
-        await runLimited(assets, Number(data.cache?.maxConcurrentDownloads) || 2, async (asset, index) => {
-          try { results.set(asset.id, await fetchAsset(asset, cache, bundleId, index + 1, assets.length)); }
-          catch (error) { if (!asset.optional) throw error; emit({ bundle: bundleId, asset: asset.id, optionalFailure: true, error: error.message }); }
-        });
-        emit({ bundle: bundleId, phase: "complete", count: assets.length });
-        return { id: bundleId, version: data.version, assets: results };
-      } catch (error) {
-        emit({ bundle: bundleId, phase: "error", error: error.message });
-        throw error;
-      }
+  async function loadBundle(id){
+    if(active.has(id))return active.get(id);
+    const task=(async()=>{
+      const data=await manifest(),bundle=data.bundles.find(item=>item.id===id);
+      if(!bundle)throw new Error("Unknown asset bundle: "+id);
+      let cache=null;
+      if("caches"in window){try{cache=await caches.open(cacheName(data.version));}catch(error){console.warn("Persistent asset cache unavailable:",error);}}
+      const assets=bundle.assets.filter(asset=>!asset.optional||asset.enabled===true),result=new Map();
+      emit({bundle:id,phase:"start",count:assets.length,total:assets.reduce((sum,a)=>sum+(Number(a.bytes)||0),0)});
+      let cursor=0;
+      const worker=async()=>{while(cursor<assets.length){
+        const index=cursor++,asset=assets[index];
+        try{result.set(asset.id,await fetchOne(asset,cache,id,index+1,assets.length));}
+        catch(error){if(!asset.optional)throw error;emit({bundle:id,asset:asset.id,optionalFailure:true,error:error.message});}
+      }};
+      try{
+        await Promise.all(Array.from({length:Math.min(Number(data.cache?.maxConcurrentDownloads)||2,Math.max(1,assets.length))},worker));
+        emit({bundle:id,phase:"complete",count:assets.length});
+        return{id,version:data.version,assets:result};
+      }catch(error){emit({bundle:id,phase:"error",error:error.message});throw error;}
     })();
-    active.set(bundleId, task);
-    try { return await task; } finally { active.delete(bundleId); }
+    active.set(id,task);try{return await task;}finally{active.delete(id);}
   }
-  async function assetUrl(bundleId, assetId) {
-    const bundle = await loadBundle(bundleId);
-    const response = bundle.assets.get(assetId);
-    if (!response) throw new Error("Asset not available: " + assetId);
+  async function assetUrl(bundleId,assetId){
+    const loaded=await loadBundle(bundleId),response=loaded.assets.get(assetId);
+    if(!response)throw new Error("Asset unavailable: "+assetId);
     return URL.createObjectURL(await response.blob());
   }
-  async function clearOldVersions() {
-    if (!("caches" in window)) return;
-    const data = await manifest(), keep = cacheName(data.version);
-    const names = await caches.keys();
-    await Promise.all(names.filter(name => name.startsWith(CACHE_PREFIX) && name !== keep).map(name => caches.delete(name)));
+  async function clearOldVersions(){
+    if(!("caches"in window))return;
+    try{const data=await manifest(),keep=cacheName(data.version),keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==keep).map(k=>caches.delete(k)));}
+    catch(error){console.warn("Old asset cache cleanup skipped:",error);}
   }
-  window.MWAssets = Object.freeze({ manifest, loadBundle, assetUrl, clearOldVersions });
-  manifest().then(clearOldVersions).catch(error => console.warn("MONSTER WORLD asset manifest:", error));
+  window.MWAssets=Object.freeze({manifest,loadBundle,assetUrl,clearOldVersions});
+  manifest().then(clearOldVersions).catch(error=>console.warn("Asset manifest:",error));
 })();
