@@ -239,19 +239,7 @@
     engine.runRenderLoop(()=>{
       if(!scene?.activeCamera)return;
       tick+=Math.min(engine.getDeltaTime()/1000,.05);
-      if(rig){
-        rig.root.position.y=.035+Math.sin(tick*2.05)*.055;
-        rig.root.rotation.y=Math.sin(tick*.72)*.055;
-        rig.head.rotation.y=Math.sin(tick*1.15)*.11;
-        rig.head.rotation.x=Math.sin(tick*1.7)*.035;
-        rig.neck.rotation.x=Math.sin(tick*1.4)*.035;
-        rig.wings[0].rotation.x=-.12+Math.sin(tick*3.25)*.28;
-        rig.wings[1].rotation.x=.12-Math.sin(tick*3.25)*.28;
-        rig.wings[0].rotation.z=-.18+Math.sin(tick*3.25)*.16;
-        rig.wings[1].rotation.z=.18-Math.sin(tick*3.25)*.16;
-        rig.tail.forEach((joint,i)=>joint.rotation.y=Math.sin(tick*1.45-i*.55)*(.12+i*.045));
-        rig.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(tick*2.05+i*Math.PI/2)*.045);
-      }
+      if(rig)animateCreature(rig,tick,0);
       clouds.forEach((cloud,i)=>cloud.position.x=-5+((tick*.18+i*4)%13));
       scene.render();
     });
@@ -283,6 +271,19 @@
     }finally{URL.revokeObjectURL(url);}
   }
   function updateState(){
+    const battleRoot=$("#mw-battle-scene");
+    if(battleRoot&&scene?.metadata?.battleRigs){
+      const log=window.MW?.getBattleLog?.()||[],meta=scene.metadata;
+      if(log.length>meta.lastLogLength){
+        const last=log[log.length-1],actor=last.who==="p"?meta.battleRigs[0]:meta.battleRigs[1];
+        const original=actor.root.position.x,direction=last.who==="p"?1:-1;
+        actor.root.position.x=original+direction*.48;
+        setTimeout(()=>{if(actor?.root)actor.root.position.x=original;},220);
+        meta.lastLogLength=log.length;
+      }
+      meta.updateHud?.();
+      return;
+    }
     const root=$("#mw-scene");
     if(!root||!window.MW?.getState)return;
     const monsters=window.MW.getState()?.monsters||[];
@@ -310,7 +311,7 @@
     if(root){root.dataset.mounted="0";root.dataset.ready="";root.querySelector("canvas")?.remove();root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");}
   }
   async function mount(){
-    const root=$("#mw-scene");
+    const root=$("#mw-scene")||$("#mw-battle-scene");
     if(!root||root.dataset.mounted==="1")return;
     root.dataset.mounted="1";const token=++mountToken;
     quality=lowTier()?"low":((Number(navigator.deviceMemory)||0)>=8&&(Number(navigator.hardwareConcurrency)||0)>=8?"high":"balanced");
@@ -325,11 +326,15 @@
       await script(RUNTIME,"runtime");
       if(token!==mountToken||$("#mw-scene")!==root)return;
       status(root,"Building your island…");
-      buildIsland(root);
-      currentSpecies=(window.MW?.getState?.()?.monsters||[])[0]?.species_id||"";
-      updateState();
-      try{await loadGlb(token);}catch(error){console.warn("Optional authored GLB unavailable; procedural creature remains active:",error);}
-      if(token!==mountToken||$("#mw-scene")!==root)return;
+      if(root.id==="mw-battle-scene"){
+        buildBattle(root);
+      }else{
+        buildIsland(root);
+        currentSpecies=(window.MW?.getState?.()?.monsters||[])[0]?.species_id||"";
+        updateState();
+        try{await loadGlb(token);}catch(error){console.warn("Optional authored GLB unavailable; procedural creature remains active:",error);}
+      }
+      if(token!==mountToken||($("#mw-scene")||$("#mw-battle-scene"))!==root)return;
       root.classList.add("mw-scene-ready");
       status(root,"Drag to rotate · Tap your creature");
       setTimeout(()=>{const node=root.querySelector("[data-mw-loading]");if(node)node.classList.add("mw-fade");},2400);
@@ -339,8 +344,8 @@
       root.classList.add("mw-scene-error");
     }
   }
-  document.addEventListener("mw:render",()=>{if($("#mw-scene"))mount();else dispose();});
+  document.addEventListener("mw:render",()=>{if($("#mw-scene")||$("#mw-battle-scene"))mount();else dispose();});
   document.addEventListener("mw:state",updateState);
-  document.addEventListener("DOMContentLoaded",()=>{if($("#mw-scene"))mount();});
+  document.addEventListener("DOMContentLoaded",()=>{if($("#mw-scene")||$("#mw-battle-scene"))mount();});
   window.addEventListener("pagehide",dispose);
 })();
