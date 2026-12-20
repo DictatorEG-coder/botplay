@@ -56,7 +56,7 @@ return`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="92" rx="26" ry="6" fill="
 const tag=id=>`<span class="rar ${D.species[id].r}">${D.species[id].r}</span>`;
 const sec=()=>Math.floor(Date.now()/1000)+off;
 function head(){const r=S.resources;$("#g").textContent="🪙 "+r.gold;$("#m").textContent="💎 "+r.gems;$("#e").textContent="⚡ "+S.wildEnergy}
-async function refresh(){S=await api("state");off=S.now-Math.floor(Date.now()/1000);head();render()}
+async function refresh(){S=await api("state");off=S.now-Math.floor(Date.now()/1000);head();render();document.dispatchEvent(new Event("mw:state"))}
 function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("#lang").textContent=lang==="ar"?"EN":"ع";
 document.querySelectorAll("nav button").forEach(b=>{b.textContent=t(b.dataset.t);b.classList.toggle("on",b.dataset.t===tab)});
 $("#v").innerHTML=tab==="island"?island():tab==="hatch"?hatch():battle();document.dispatchEvent(new Event("mw:render"))}
