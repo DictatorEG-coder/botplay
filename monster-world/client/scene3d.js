@@ -140,7 +140,16 @@
     canvas=document.createElement("canvas"); canvas.className="mw-canvas"; canvas.setAttribute("aria-label","3D island game scene");
     root.appendChild(canvas);
     try {
-      status(root,"جاري تجهيز عالم اللعبة ثلاثي الأبعاد…");
+      status(root,"جاري تجهيز ملفات عالم اللعبة…");
+      if (window.MWAssets) {
+        window.addEventListener("mw:asset-progress", event => {
+          const p = event.detail || {};
+          if (p.bundle === "starter-island" && p.phase === "start") status(root, "جاري تجهيز ملفات الجزيرة…");
+          if (p.bundle === "starter-island" && p.phase === "complete") status(root, "تم تجهيز ملفات الجزيرة");
+        });
+        try { await window.MWAssets.loadBundle("starter-island"); }
+        catch (assetError) { console.warn("Starter asset bundle unavailable; using built-in scene:", assetError); }
+      }
       await loadRuntime();
       status(root,"جاري بناء الجزيرة والوحش الأول…");
       buildIsland(root);
