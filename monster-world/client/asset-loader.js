@@ -63,10 +63,17 @@
           buffer = new Uint8Array(loaded);
           let offset = 0;
           for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.byteLength; }
-        } else buffer = new Uint8Array(await response.arrayBuffer());
+        } else {
+          const raw = await response.arrayBuffer();
+          if (raw.byteLength > 64 * 1024 * 1024) throw new Error("Asset exceeds the 64 MB download limit");
+          buffer = new Uint8Array(raw);
+        }
         if (!await digestMatches(buffer, asset.sha256)) throw new Error("Asset integrity check failed: " + asset.id);
         const stored = new Response(buffer, { status: 200, headers: { "content-type": asset.mime || response.headers.get("content-type") || "application/octet-stream", "cache-control": "public, max-age=31536000, immutable", "x-mw-version": (await manifest()).version } });
-        if (cache) await cache.put(asset.resolvedUrl, stored.clone());
+        if (cache) {
+          try { await cache.put(asset.resolvedUrl, stored.clone()); }
+          catch (cacheError) { console.warn("MONSTER WORLD could not cache asset; using downloaded copy:", cacheError); }
+        }
         emit({ bundle: bundleId, asset: asset.id, loaded: buffer.byteLength, total: buffer.byteLength, cached: false, complete: true, index, count: total });
         return stored;
       } catch (error) {
@@ -92,7 +99,11 @@
       const data = await manifest();
       const bundle = data.bundles.find(item => item.id === bundleId);
       if (!bundle) throw new Error("Unknown asset bundle: " + bundleId);
-      const cache = "caches" in window ? await caches.open(cacheName(data.version)) : null;
+      let cache = null;
+      if ("caches" in window) {
+        try { cache = await caches.open(cacheName(data.version)); }
+        catch (cacheError) { console.warn("MONSTER WORLD Cache Storage unavailable; downloading without persistent cache:", cacheError); }
+      }
       const results = new Map();
       const assets = bundle.assets.filter(asset => !asset.optional || asset.enabled === true);
       emit({ bundle: bundleId, phase: "start", count: assets.length, loaded: 0, total: assets.reduce((sum, a) => sum + (Number(a.bytes) || 0), 0) });
