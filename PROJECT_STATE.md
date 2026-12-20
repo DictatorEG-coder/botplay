@@ -34,9 +34,9 @@ Updated: 2026-12-20
 
 ## Current status
 - Created working branch: feature/monster-world-3d-foundation.
-- Added a client-side progressive asset loader with manifest validation, bounded concurrency, retry, optional SHA-256 verification, download progress events, Cache Storage versioning, and old-cache cleanup.
+- Hardened the progressive asset loader with unique-ID/manifest bounds, 64 MB per-asset and 150 MB declared-total limits, bounded concurrency, retry, optional SHA-256 verification, progress events, versioned Cache Storage, and graceful operation when cache reads/writes or cleanup fail.
 - Wired the starter-island bundle into scene startup and added the loader to the client syntax-check workflow.
-- Upgraded the starter creature into an articulated original ember-drake prototype with parented head/neck, three tail joints, pivoted wings, four legs, horns, muzzle, eyes, nostrils, and an idle animation cycle.
-- This is still procedural geometry, not a rigged GLB asset. Manifest bundle lists remain empty; authored production creature models, textures, and animation clips still need to be created and published.
+- Upgraded the starter creature into an articulated original ember-drake prototype with parented head/neck, three tail joints, pivoted wings, four legs, horns, muzzle, eyes, nostrils, and an idle animation cycle. Added device-tier rendering: reduced detail and no dynamic shadow map on low-tier phones, balanced/high tiers with bounded shadow casters.
+- Added an optional GLB import path for `starter-creature-glb` in `creatures-pack-01`; it activates only when a real GLB is added to the manifest and otherwise retains the procedural fallback. This is still procedural geometry today: manifest asset arrays remain empty, so no production GLB/model/texture/animation has been published.
 - No production files changed and no production deployment performed.
-- Baseline confirms the current client uses 2D SVG creatures; the 3D runtime and progressive asset pipeline still need implementation.
+- Baseline confirms the current client used 2D SVG creatures. The 3D runtime and progressive asset pipeline are now present on the feature branch, but browser rendering, real GLB asset delivery, gameplay-state integration, and Telegram device profiling remain outstanding.
