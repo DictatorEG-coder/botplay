@@ -19,11 +19,11 @@ A portrait-first 3D creature-collection game delivered through Telegram Mini App
 ## Portrait interaction
 - Portrait camera composition with safe-area-aware HUD.
 - Left-thumb movement/drag area where movement is needed; right-side contextual action controls.
-- Tap-to-select creatures and buildings; pinch/drag camera only when it does not conflict with gameplay controls.
+- Tap-to-select creatures and buildings; pinch/drag camera only when it does not conflict with gameplay controls. The current prototype also provides a separate 3D battle arena with player/enemy creature rigs and a short lunge reaction tied to the existing Worker combat log.
 - Large hit targets and reduced-motion / low-quality settings.
 
 ## Visual quality bar
-- Rigged creatures with authored idle, walk, run, turn, eat, sleep, happy, hurt, attack, and hatch animations as appropriate. The current procedural scene selects elemental palettes from the first owned species, updates when that species changes, and includes a tap reaction; this remains a prototype, not a replacement for authored rigs.
+- Rigged creatures with authored idle, walk, run, turn, eat, sleep, happy, hurt, attack, and hatch animations as appropriate. The current procedural scene selects elemental palettes from the first owned species, updates when that species changes, and includes a tap reaction. A separate portrait battle arena renders both combatants and reacts to the existing combat log. These remain procedural prototypes, not replacements for authored rigs or full combat animation clips.
 - Animation blending and state transitions; no single static SVG standing in for a creature.
 - Real lighting and shadow strategy with quality tiers; VFX are pooled and budgeted.
 - Camera easing, subtle environmental motion, and clear interaction feedback.
