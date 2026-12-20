@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "delivery": "progressive",
   "runtime": {
     "engine": "Babylon.js",
@@ -22,7 +22,7 @@
     {
       "id": "creatures-pack-01",
       "required": false,
-      "description": "Original rigged GLB creatures and animation clips",
+      "description": "Original rigged GLB creatures and animation clips; loaded only when authored assets are published",
       "assets": []
     },
     {
