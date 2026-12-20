@@ -69,7 +69,7 @@
     };
     const width=tank?1.2:bird?.78:role==="speedster"?.82:1;
     const torsoY=tank?.92:bird?1.05:1.02;
-    sphere("torso",1.55,new B.Vector3(0,torsoY,0),new B.Vector3(width,tank?.88:.78,bird?1.08:1.28),bodyMat);
+    const torso=sphere("torso",1.55,new B.Vector3(0,torsoY,0),new B.Vector3(width,tank?.88:.78,bird?1.08:1.28),bodyMat);
     sphere("chest",.92,new B.Vector3(0,.94,-.63),new B.Vector3(tank?.92:.78,.82,.55),bellyMat);
     sphere("rump",.94,new B.Vector3(0,.91,.72),new B.Vector3(tank?1.02:.86,.78,.78),bodyMat);
     const neck=new B.TransformNode("neck pivot",scene);neck.position.set(0,1.27,-.78);neck.parent=root;
@@ -154,20 +154,30 @@
     const shadow=B.MeshBuilder.CreateDisc("creature contact shadow",{radius:tank?1.08:.9,tessellation:16},scene);
     shadow.rotation.x=Math.PI/2;shadow.position.set(x,.045,z);shadow.scaling.x=tank?1.35:1.2;
     shadow.material=material("creature shadow","#52634c");
-    return {root,head,neck,tail,wings,legs,bodyMat,bellyMat,darkMat,wingMat,shadow,element,role,species:id};
+    return {root,head,neck,torso,tail,wings,legs,bodyMat,bellyMat,darkMat,wingMat,shadow,element,role,species:id,bird,aquatic,moth,deer,tank};
   }
   function animateCreature(parts,time,phase=0) {
     if(!parts)return;
-    parts.root.position.y=.035+Math.sin(time*2.05+phase)*.055;
-    parts.head.rotation.y=Math.sin(time*1.15+phase)*.11;
-    parts.head.rotation.x=Math.sin(time*1.7+phase)*.035;
-    parts.neck.rotation.x=Math.sin(time*1.4+phase)*.035;
-    parts.wings[0].rotation.x=-.12+Math.sin(time*3.25+phase)*.28;
-    parts.wings[1].rotation.x=.12-Math.sin(time*3.25+phase)*.28;
-    parts.wings[0].rotation.z=-.18+Math.sin(time*3.25+phase)*.16;
-    parts.wings[1].rotation.z=.18-Math.sin(time*3.25+phase)*.16;
-    parts.tail.forEach((joint,i)=>joint.rotation.y=Math.sin(time*1.45-i*.55+phase)*(.12+i*.045));
-    parts.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(time*2.05+i*Math.PI/2+phase)*.045);
+    const {bird,aquatic,moth,deer,tank,role}=parts;
+    parts.root.position.y=(tank?.018:.035)+Math.sin(time*(tank?1.35:2.05)+phase)*(tank?.025:.055);
+    parts.torso.scaling.y=(tank?.88:.78)*(1+Math.sin(time*1.8+phase)*.018);
+    parts.head.rotation.y=Math.sin(time*(deer?.82:1.15)+phase)*.11;
+    parts.head.rotation.x=Math.sin(time*(deer?1.2:1.7)+phase)*(deer?.07:.035);
+    parts.neck.rotation.x=Math.sin(time*1.4+phase)*(deer?.06:.035);
+    const flap=moth?5.4:bird?2.5:tank?1.8:3.25;
+    const amplitude=moth?.42:bird?.2:tank?.1:.28;
+    parts.wings[0].rotation.x=-.12+Math.sin(time*flap+phase)*amplitude;
+    parts.wings[1].rotation.x=.12-Math.sin(time*flap+phase)*amplitude;
+    parts.wings[0].rotation.z=-.18+Math.sin(time*flap+phase)*amplitude*.58;
+    parts.wings[1].rotation.z=.18-Math.sin(time*flap+phase)*amplitude*.58;
+    parts.tail.forEach((joint,i)=>{
+      const wave=aquatic?1.9:role==="speedster"?2.05:1.45;
+      joint.rotation.y=Math.sin(time*wave-i*.55+phase)*((aquatic?.2:.12)+i*(aquatic?.07:.045));
+    });
+    parts.legs.forEach((leg,i)=>{
+      const stride=role==="speedster"?.11:tank?.025:.045;
+      leg.rotation.x=Math.sin(time*(role==="speedster"?3:2.05)+i*Math.PI/2+phase)*stride;
+    });
   }
   function buildBattle(root) {
     const B=BABYLON, battle=window.MW?.getBattle?.();
