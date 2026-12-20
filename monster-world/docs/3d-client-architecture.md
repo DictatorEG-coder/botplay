@@ -23,14 +23,14 @@ A portrait-first 3D creature-collection game delivered through Telegram Mini App
 - Large hit targets and reduced-motion / low-quality settings.
 
 ## Visual quality bar
-- Rigged creatures with authored idle, walk, run, turn, eat, sleep, happy, hurt, attack, and hatch animations as appropriate.
+- Rigged creatures with authored idle, walk, run, turn, eat, sleep, happy, hurt, attack, and hatch animations as appropriate. The current procedural scene selects elemental palettes from the first owned species, updates when that species changes, and includes a tap reaction; this remains a prototype, not a replacement for authored rigs.
 - Animation blending and state transitions; no single static SVG standing in for a creature.
 - Real lighting and shadow strategy with quality tiers; VFX are pooled and budgeted.
 - Camera easing, subtle environmental motion, and clear interaction feedback.
 
 ## Performance and reliability
 - Detect WebGL renderer, max texture size, device memory hints (when available), and viewport dimensions.
-- Quality tiers: high / balanced / low; default conservatively on constrained devices. The current prototype uses memory/core/viewport hints, disables dynamic shadow maps on low-tier devices, reduces scene decoration, and limits shadow casters on higher tiers.
+- Quality tiers: high / balanced / low; default conservatively on constrained devices. The current scene uses memory/core/viewport hints, disables dynamic shadow maps on low-tier devices, reduces scene decoration, and limits shadow casters to selected static island props on higher tiers.
 - Lazy-load nonessential bundles; dispose unused scene resources; cap concurrent downloads.
 - Cache immutable assets and version the manifest. Handle quota errors and cache eviction. The current loader tolerates Cache Storage failures, validates unique IDs and manifest bounds, and limits individual downloads to 64 MB and declared bundle assets to 150 MB.
 - Measure first interactive time, frame time, memory pressure, and asset download size on actual devices.
@@ -64,4 +64,4 @@ The client loads `assets/manifest.json` through `asset-loader.js`. Each bundle i
 - Optional assets may fail without blocking the bundle; required assets fail the bundle.
 - `MWAssets.loadBundle(id)` returns a map of cached/downloaded Responses. `MWAssets.assetUrl(bundleId, assetId)` creates a Blob URL suitable for a GLB loader.
 
-**Current limitation:** the checked-in manifest intentionally has empty asset arrays. The scene has an optional GLB import route for `starter-creature-glb` in `creatures-pack-01`, but it is dormant until an original, tested GLB is added. The downloader/cache plumbing is implemented, but no original production GLB models, animation clips, textures, or VFX have been authored and published yet. The scene therefore retains its procedural proof-of-concept creature until those assets exist.
+**Current limitation:** the checked-in manifest intentionally has empty asset arrays. The scene has an optional GLB import route for `starter-creature-glb` in `creatures-pack-01`, including the Babylon glTF plugin and animation-group playback, but it is dormant until an original, tested GLB is added. The downloader/cache plumbing is implemented, but no original production GLB models, animation clips, textures, or VFX have been authored and published yet. The scene therefore retains its procedural proof-of-concept creature until those assets exist.
