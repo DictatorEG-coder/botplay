@@ -3,7 +3,7 @@
   const RUNTIME = "https://cdn.babylonjs.com/babylon.js";
   const LOADERS = "https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js";
   let runtimePromise = null, loaderPromise = null, engine = null, scene = null, canvas = null, activeRoot = null;
-  let rig = null, creatureParts = null, quality = "low", mountToken = 0, tick = 0, currentSpecies = "";
+  let rig = null, creatureParts = null, quality = "low", mountToken = 0, tick = 0, currentSpecies = "", currentStage = 0;
   const $ = selector => document.querySelector(selector);
   const palettes = {
     Fire:["#d96532","#f5b45e","#8f3d2d","#f8dfad"], Water:["#318bc4","#9ce4ef","#245a87","#d8f7ff"],
@@ -366,13 +366,13 @@
     const first=monsters[0];
     const species=first?.species_id;
     label.textContent=first ? (window.MW.getData()?.species?.[species]?.en||species)+" · Lv "+first.level+" · "+monsters.length+" monsters" : "Your island is waiting for its first creature";
-    if(species&&species!==currentSpecies&&rig){
-      currentSpecies=species;
-      const palette=palettes[window.MW.getData()?.species?.[species]?.el]||palettes.Fire;
-      rig.bodyMat.diffuseColor=BABYLON.Color3.FromHexString(palette[0]);
-      rig.bellyMat.diffuseColor=BABYLON.Color3.FromHexString(palette[1]);
-      rig.darkMat.diffuseColor=BABYLON.Color3.FromHexString(palette[2]);
-      rig.wingMat.diffuseColor=BABYLON.Color3.FromHexString(palette[2]);
+    const stage=first?.stage||1;
+    if(first&&rig&&(species!==currentSpecies||stage!==currentStage)){
+      const oldRig=rig;
+      oldRig.root?.dispose(false,true);
+      oldRig.shadow?.dispose();
+      rig=makeCreature(species,first.el,.25,-.55,0,stage);
+      creatureParts=rig;currentSpecies=species;currentStage=stage;
     }
   }
   function dispose(){
@@ -387,7 +387,7 @@
       root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");
       root.classList.remove("mw-scene-ready","mw-scene-error");
     }
-    activeRoot=null;engine=null;scene=null;canvas=null;rig=null;creatureParts=null;currentSpecies="";
+    activeRoot=null;engine=null;scene=null;canvas=null;rig=null;creatureParts=null;currentSpecies="";currentStage=0;
   }
   async function mount(){
     const root=$("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene");
@@ -415,7 +415,7 @@
         scene.metadata.hatchEgg=true;
       }else{
         buildIsland(root);
-        currentSpecies=(window.MW?.getState?.()?.monsters||[])[0]?.species_id||"";
+        currentSpecies=(window.MW?.getState?.()?.monsters||[])[0]?.species_id||"";currentStage=(window.MW?.getState?.()?.monsters||[])[0]?.stage||1;
         updateState();
         try{await loadGlb(token);}catch(error){console.warn("Optional authored GLB unavailable; procedural creature remains active:",error);}
       }
