@@ -39,10 +39,10 @@
     m.roughness = roughness;
     return m;
   }
-  function makeCreature(species) {
+  function makeCreature(species, elementOverride, x = .25, z = -.55, facing = 0) {
     const B = BABYLON;
     const speciesData = window.MW?.getData?.()?.species?.[species];
-    const element = speciesData?.el || "Fire";
+    const element = elementOverride || speciesData?.el || "Fire";
     const colors = palettes[element] || palettes.Fire;
     const role = speciesData?.role || "striker";
     const bodyMat = material("creature scales", colors[0], .48);
@@ -53,7 +53,7 @@
     const pupilMat = material("creature pupils", "#211b27", .25);
     const wingMat = material("creature wings", colors[2], .7);
     const root = new B.TransformNode("creature root", scene);
-    root.position.set(.25,0,-.55);
+    root.position.set(x,0,z); root.rotation.y=facing;
     const sphere = (name,diameter,pos,scale,mat,parent=root) => {
       const mesh=B.MeshBuilder.CreateSphere(name,{diameter,segments:quality==="low"?10:16},scene);
       mesh.position.copyFrom(pos); mesh.scaling.copyFrom(scale); mesh.material=mat; mesh.parent=parent;
@@ -112,9 +112,62 @@
       legs.push(pivot);
     }
     const shadow=B.MeshBuilder.CreateDisc("creature contact shadow",{radius:.9,tessellation:20},scene);
-    shadow.rotation.x=Math.PI/2; shadow.position.set(.25,.045,-.55); shadow.scaling.x=1.2;
+    shadow.rotation.x=Math.PI/2; shadow.position.set(x,.045,z); shadow.scaling.x=1.2;
     shadow.material=material("creature shadow","#52634c");
     return {root,head,neck,tail,wings,legs,bodyMat,bellyMat,darkMat,wingMat,shadow,element};
+  }
+  function animateCreature(parts,time,phase=0) {
+    if(!parts)return;
+    parts.root.position.y=.035+Math.sin(time*2.05+phase)*.055;
+    parts.head.rotation.y=Math.sin(time*1.15+phase)*.11;
+    parts.head.rotation.x=Math.sin(time*1.7+phase)*.035;
+    parts.neck.rotation.x=Math.sin(time*1.4+phase)*.035;
+    parts.wings[0].rotation.x=-.12+Math.sin(time*3.25+phase)*.28;
+    parts.wings[1].rotation.x=.12-Math.sin(time*3.25+phase)*.28;
+    parts.wings[0].rotation.z=-.18+Math.sin(time*3.25+phase)*.16;
+    parts.wings[1].rotation.z=.18-Math.sin(time*3.25+phase)*.16;
+    parts.tail.forEach((joint,i)=>joint.rotation.y=Math.sin(time*1.45-i*.55+phase)*(.12+i*.045));
+    parts.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(time*2.05+i*Math.PI/2+phase)*.045);
+  }
+  function buildBattle(root) {
+    const B=BABYLON, battle=window.MW?.getBattle?.();
+    const player=battle?.player?.[battle?.active?.player||0], enemy=battle?.enemy?.[battle?.active?.enemy||0];
+    if(!player||!enemy)throw new Error("Battle participants are not ready");
+    const low=quality==="low";
+    engine=new B.Engine(canvas,!low,{preserveDrawingBuffer:false,stencil:false,powerPreference:"high-performance"});
+    engine.setHardwareScalingLevel(low?1.6:quality==="balanced"?1.25:1);
+    scene=new B.Scene(engine);scene.clearColor=new B.Color4(.12,.17,.28,1);
+    const camera=new B.ArcRotateCamera("battle camera",-Math.PI/2,1.12,13,new B.Vector3(0,1,0),scene);
+    camera.lowerRadiusLimit=10;camera.upperRadiusLimit=16;camera.lowerBetaLimit=.82;camera.upperBetaLimit=1.35;camera.panningSensibility=0;camera.attachControl(canvas,true);
+    const hemi=new B.HemisphericLight("arena ambient",new B.Vector3(0,1,0),scene);hemi.intensity=.82;
+    const key=new B.DirectionalLight("arena key",new B.Vector3(-.4,-1,.25),scene);key.position=new B.Vector3(5,12,-5);key.intensity=1.25;
+    const floorMat=material("arena floor","#39465d"),trimMat=material("arena trim","#c69b54"),innerMat=material("arena sand","#8d9b86"),crystalMat=material("arena crystal","#4a9dc4",.35);
+    const base=B.MeshBuilder.CreateCylinder("battle arena base",{diameter:13,height:.55,tessellation:low?32:64},scene);base.position.y=-.3;base.material=floorMat;
+    const floor=B.MeshBuilder.CreateDisc("battle arena floor",{radius:6.15,tessellation:low?32:64},scene);floor.rotation.x=Math.PI/2;floor.position.y=-.015;floor.material=innerMat;
+    const ring=B.MeshBuilder.CreateTorus("arena golden boundary",{diameter:11.8,thickness:.16,tessellation:low?24:48},scene);ring.position.y=.04;ring.material=trimMat;
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2,x=Math.cos(a)*5.25,z=Math.sin(a)*5.25;
+      const pillar=B.MeshBuilder.CreateCylinder("arena beacon",{height:1.4,diameter:.42,tessellation:8},scene);
+      pillar.position.set(x,.7,z);pillar.material=crystalMat;
+      if(!low){const glow=new B.PointLight("arena beacon light "+i,new B.Vector3(x,1.1,z),scene);glow.diffuse=new B.Color3(.25,.65,.9);glow.intensity=.35;glow.range=4;}
+    }
+    const playerRig=makeCreature(player.species_id||"starter-ember",player.el||player.element||"Fire",-2.15,0,-Math.PI/2);
+    const enemyRig=makeCreature(enemy.species_id||"starter-ember",enemy.el||enemy.element||"Water",2.15,0,Math.PI/2);
+    const hud=document.createElement("div");hud.className="mw-battle-status";hud.dataset.mwBattleStatus="1";root.appendChild(hud);
+    const updateHud=()=>{
+      const state=window.MW?.getBattle?.(),p=state?.player?.[state?.active?.player||0],e=state?.enemy?.[state?.active?.enemy||0];
+      if(p&&e)hud.textContent=p.name+" "+p.hp+"/"+p.maxhp+"  ⚔  "+e.name+" "+e.hp+"/"+e.maxhp;
+    };
+    updateHud();
+    scene.metadata={battleRigs:[playerRig,enemyRig],updateHud,lastLogLength:(window.MW?.getBattleLog?.()||[]).length};
+    engine.runRenderLoop(()=>{
+      if(!scene?.activeCamera)return;
+      tick+=Math.min(engine.getDeltaTime()/1000,.05);
+      animateCreature(playerRig,tick,0);animateCreature(enemyRig,tick,1.7);
+      scene.render();
+    });
+    root.dataset.quality=quality;root.dataset.ready="true";
+    window.addEventListener("resize",resizeHandler,{passive:true});
   }
   function buildIsland(root) {
     const B=BABYLON, low=quality==="low";
