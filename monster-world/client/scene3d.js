@@ -1,266 +1,293 @@
 (() => {
   "use strict";
-  const CDN = "https://cdn.babylonjs.com/babylon.js";
-  let loading = null, engine = null, scene = null, canvas = null, creature = null, wingL = null, wingR = null, tail = null, frame = 0, lastState = null, quality = "low", mountToken = 0;
-  const $ = s => document.querySelector(s);
-  const resizeHandler = () => engine?.resize();
-  const status = (el, msg) => { const n = el?.querySelector("[data-mw-loading]"); if (n) n.textContent = msg; };
-  function loadRuntime() {
-    if (window.BABYLON) return Promise.resolve();
-    if (loading) return loading;
-    loading = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = CDN; s.async = true;
-      s.onload = () => window.BABYLON ? resolve() : reject(new Error("3D runtime unavailable"));
-      s.onerror = () => reject(new Error("Could not load 3D runtime"));
-      document.head.appendChild(s);
+  const RUNTIME = "https://cdn.babylonjs.com/babylon.js";
+  const LOADERS = "https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js";
+  let runtimePromise = null, loaderPromise = null, engine = null, scene = null, canvas = null;
+  let rig = null, creatureParts = null, quality = "low", mountToken = 0, tick = 0, currentSpecies = "";
+  const $ = selector => document.querySelector(selector);
+  const palettes = {
+    Fire:["#d96532","#f5b45e","#8f3d2d","#f8dfad"], Water:["#318bc4","#9ce4ef","#245a87","#d8f7ff"],
+    Nature:["#4b9b4e","#c3dc75","#28633b","#f4e6b0"], Earth:["#9b7048","#d9b77b","#5f4935","#eee0bd"],
+    Air:["#a6d9d0","#edf8e9","#659eaa","#ffffff"], Electric:["#d7ad28","#fff08a","#6a55b4","#fffbd1"],
+    Ice:["#80bedb","#e5f8ff","#487eae","#ffffff"], Shadow:["#634b85","#a28ac1","#302443","#e6d7ff"],
+    Light:["#e2c36d","#fff2b6","#a88b3f","#ffffff"], Arcane:["#a34fb8","#e4a2e8","#58316f","#f8d7ff"]
+  };
+  const lowTier = () => {
+    const mem = Number(navigator.deviceMemory) || 0, cores = Number(navigator.hardwareConcurrency) || 2;
+    const shortSide = Math.min(screen.width || innerWidth, screen.height || innerHeight);
+    return (mem > 0 && mem <= 4) || cores <= 4 || shortSide < 390;
+  };
+  function script(src, kind) {
+    if (kind === "runtime" && window.BABYLON) return Promise.resolve();
+    if (kind === "loaders" && window.BABYLON?.SceneLoader) return Promise.resolve();
+    const existing = kind === "runtime" ? runtimePromise : loaderPromise;
+    if (existing) return existing;
+    const promise = new Promise((resolve, reject) => {
+      const node = document.createElement("script");
+      node.src = src; node.async = true;
+      node.onload = resolve;
+      node.onerror = () => reject(new Error("Unable to load 3D module"));
+      document.head.appendChild(node);
     });
-    return loading;
+    if (kind === "runtime") runtimePromise = promise; else loaderPromise = promise;
+    return promise;
   }
-  const mat = (name, color, rough = 0.85) => {
+  function material(name, color, roughness = .8) {
     const m = new BABYLON.StandardMaterial(name, scene);
     m.diffuseColor = BABYLON.Color3.FromHexString(color);
-    m.specularColor = new BABYLON.Color3(0.12, 0.12, 0.12);
-    m.roughness = rough;
+    m.specularColor = new BABYLON.Color3(.12,.12,.12);
+    m.roughness = roughness;
     return m;
-  };
-  function buildIsland(root) {
+  }
+  function makeCreature(species) {
     const B = BABYLON;
-    engine = new B.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, powerPreference: "high-performance" });
-    engine.setHardwareScalingLevel(Math.min(1.5, Math.max(1, (window.devicePixelRatio || 1) / 1.5)));
-    scene = new B.Scene(engine);
-    scene.clearColor = new B.Color4(0.48, 0.75, 0.88, 1);
-    scene.skipPointerMovePicking = true;
-    const camera = new B.ArcRotateCamera("mw-camera", -Math.PI / 2.1, 1.05, 13.5, new B.Vector3(0, 0.6, 0), scene);
-    camera.lowerRadiusLimit = 9; camera.upperRadiusLimit = 18;
-    camera.lowerBetaLimit = 0.72; camera.upperBetaLimit = 1.32;
-    camera.panningSensibility = 0; camera.wheelPrecision = 55;
-    camera.attachControl(canvas, true);
-    const hemi = new B.HemisphericLight("mw-sky", new B.Vector3(0, 1, 0), scene);
-    hemi.intensity = 0.82; hemi.groundColor = new B.Color3(0.28, 0.25, 0.18);
-    const sun = new B.DirectionalLight("mw-sun", new B.Vector3(-0.5, -1, 0.35), scene);
-    sun.position = new B.Vector3(7, 12, -6); sun.intensity = 1.15;
-    const shadows = new B.ShadowGenerator(1024, sun);
-    shadows.useBlurExponentialShadowMap = true;
-    shadows.blurKernel = 12;
-    shadows.bias = 0.0005;
-    const sand = mat("warm island edge", "#b68a54"), grass = mat("lush grass", "#6da64c"), leaf = mat("leaf green", "#347a42"), trunk = mat("tree trunk", "#79502e"), stone = mat("stone", "#8a9692"), roof = mat("terracotta roof", "#b95f42"), wall = mat("warm plaster", "#ead6a5"), water = mat("lagoon", "#45a9c3", 0.3);
-    const island = B.MeshBuilder.CreateCylinder("island base", { diameter: 12, height: 1.25, tessellation: 64 }, scene);
-    island.position.y = -0.65; island.material = sand;
-    const turf = B.MeshBuilder.CreateDisc("island turf", { radius: 5.88, tessellation: 64 }, scene);
-    turf.rotation.x = Math.PI / 2; turf.position.y = 0.02; turf.material = grass;
-    const sea = B.MeshBuilder.CreateGround("ocean", { width: 200, height: 200, subdivisions: 2 }, scene);
-    sea.position.y = -1.34; sea.material = water;
-    const path = B.MeshBuilder.CreateGround("winding path", { width: 1.15, height: 6, subdivisions: 1 }, scene);
-    path.position.set(-1.05, 0.035, 0.3); path.rotation.y = -0.42; path.material = sand;
-    function tree(x, z, scale = 1) {
-      const t = B.MeshBuilder.CreateCylinder("tree trunk", { height: 1.15 * scale, diameter: 0.25 * scale, tessellation: 8 }, scene);
-      t.position.set(x, 0.55 * scale, z); t.material = trunk;
-      const crown = B.MeshBuilder.CreateSphere("tree crown", { diameter: 1.45 * scale, segments: 10 }, scene);
-      crown.position.set(x, 1.45 * scale, z); crown.scaling.y = 0.95; crown.material = leaf;
-    }
-    const treePositions = [[-4,-1,1],[-3.7,2,.8],[3.7,-2,.9],[4,1,1.05],[1.6,4,.75],[-1.8,4,.8]];\n    (low ? treePositions.slice(0,4) : treePositions).forEach(p => tree(...p));
-    function house(x, z, scale = 1) {
-      const base = B.MeshBuilder.CreateBox("island cottage", { width: 1.7*scale, height: 1.35*scale, depth: 1.5*scale }, scene);
-      base.position.set(x, 0.72*scale, z); base.material = wall;
-      const r = B.MeshBuilder.CreateCylinder("cottage roof", { height: 1.25*scale, diameterTop: 0, diameterBottom: 2.15*scale, tessellation: 4 }, scene);
-      r.rotation.y = Math.PI/4; r.position.set(x, 1.95*scale, z); r.material = roof;
-      const door = B.MeshBuilder.CreateBox("cottage door", { width: .38*scale, height: .75*scale, depth: .08 }, scene);
-      door.position.set(x, .42*scale, z-.79*scale); door.material = trunk;
-    }
-    house(2.1, 1.45, .85); house(-2.2, -2.05, .68);
-    for (let i=0;i<(low?6:9);i++) {
-      const a=i*Math.PI*2/9, x=Math.cos(a)*4.8, z=Math.sin(a)*4.8;
-      const rock=B.MeshBuilder.CreateSphere("shore rock",{diameter:.42+((i%3)*.12),segments:8},scene);
-      rock.position.set(x,.08,z); rock.scaling.y=.55; rock.material=stone;
-    }
-    // Original articulated ember-drake prototype. All parts are parented to pivots so the idle cycle reads as a creature, not floating primitives.
-    const bodyMat=mat("ember scales","#d96532",.48), bellyMat=mat("warm under-scales","#f2bd78",.72), darkMat=mat("deep scale accents","#8f3d2d",.6), hornMat=mat("ivory horns","#f8dfad",.4), eyeMat=mat("bright eyes","#fff7dc",.25), pupilMat=mat("dark pupils","#241b22",.25), wingMat=mat("wing leather","#a94332",.72), clawMat=mat("claws","#e9d5b5",.45);
-    const rootRig=new B.TransformNode("ember drake rig",scene); rootRig.position.set(.25,0,-.55);
-    const makeSphere=(name,diameter,position,scaling,material,parent=rootRig)=>{
-      const m=B.MeshBuilder.CreateSphere(name,{diameter,segments:16},scene);
-      m.position.copyFrom(position);m.scaling.copyFrom(scaling);m.material=material;m.parent=parent;return m;
+    const speciesData = window.MW?.getData?.()?.species?.[species];
+    const element = speciesData?.el || "Fire";
+    const colors = palettes[element] || palettes.Fire;
+    const role = speciesData?.role || "striker";
+    const bodyMat = material("creature scales", colors[0], .48);
+    const bellyMat = material("creature belly", colors[1], .72);
+    const darkMat = material("creature accents", colors[2], .6);
+    const hornMat = material("creature horns", colors[3], .4);
+    const eyeMat = material("creature eyes", "#fff9e8", .25);
+    const pupilMat = material("creature pupils", "#211b27", .25);
+    const wingMat = material("creature wings", colors[2], .7);
+    const root = new B.TransformNode("creature root", scene);
+    root.position.set(.25,0,-.55);
+    const sphere = (name,diameter,pos,scale,mat,parent=root) => {
+      const mesh=B.MeshBuilder.CreateSphere(name,{diameter,segments:quality==="low"?10:16},scene);
+      mesh.position.copyFrom(pos); mesh.scaling.copyFrom(scale); mesh.material=mat; mesh.parent=parent;
+      return mesh;
     };
-    const makeCone=(name,height,diameter,position,rotation,material,parent=rootRig)=>{
-      const m=B.MeshBuilder.CreateCylinder(name,{height,diameterTop:0,diameterBottom:diameter,tessellation:9},scene);
-      m.position.copyFrom(position);m.rotation.copyFrom(rotation);m.material=material;m.parent=parent;return m;
+    const cone = (name,height,diameter,pos,rot,mat,parent=root) => {
+      const mesh=B.MeshBuilder.CreateCylinder(name,{height,diameterTop:0,diameterBottom:diameter,tessellation:8},scene);
+      mesh.position.copyFrom(pos); mesh.rotation.copyFrom(rot); mesh.material=mat; mesh.parent=parent;
+      return mesh;
     };
-    const body=makeSphere("drake torso",1.55,new B.Vector3(0,1.02,0),new B.Vector3(1.02,.78,1.28),bodyMat);
-    makeSphere("drake chest",.92,new B.Vector3(0,.94,-.63),new B.Vector3(.78,.82,.55),bellyMat);
-    makeSphere("drake rump",.94,new B.Vector3(0,.91,.72),new B.Vector3(.86,.78,.78),bodyMat);
-    const neck=new B.TransformNode("neck pivot",scene);neck.position.set(0,1.27,-.78);neck.parent=rootRig;
-    const neckMesh=makeSphere("neck",.76,new B.Vector3(0,.18,-.18),new B.Vector3(.7,.8,.85),bodyMat,neck);
-    const headPivot=new B.TransformNode("head pivot",scene);headPivot.position.set(0,1.58,-1.08);headPivot.parent=rootRig;
-    makeSphere("drake head",.9,new B.Vector3(0,.12,-.2),new B.Vector3(.94,.8,1.05),bodyMat,headPivot);
-    makeSphere("muzzle",.54,new B.Vector3(0,-.08,-.62),new B.Vector3(.9,.58,.72),bellyMat,headPivot);
-    for(const side of [-1,1]){
-      makeSphere("nostril",.075,new B.Vector3(side*.18,-.02,-.91),new B.Vector3(1,.7,.55),darkMat,headPivot);
-      makeSphere("eye socket",.28,new B.Vector3(side*.34,.24,-.52),new B.Vector3(.9,1,.62),darkMat,headPivot);
-      makeSphere("eye",.19,new B.Vector3(side*.35,.25,-.56),new B.Vector3(.9,1,.65),eyeMat,headPivot);
-      makeSphere("pupil",.105,new B.Vector3(side*.36,.25,-.615),new B.Vector3(.8,1,.6),pupilMat,headPivot);
-      makeCone("brow horn",.42,.2,new B.Vector3(side*.3,.57,-.08),new B.Vector3(0,0,side*-.24),hornMat,headPivot);
-      makeCone("cheek spike",.28,.14,new B.Vector3(side*.43,-.02,.05),new B.Vector3(0,0,side*.8),hornMat,headPivot);
+    sphere("torso",1.55,new B.Vector3(0,1.02,0),new B.Vector3(1.02,.78,1.28),bodyMat);
+    sphere("chest",.92,new B.Vector3(0,.94,-.63),new B.Vector3(.78,.82,.55),bellyMat);
+    sphere("rump",.94,new B.Vector3(0,.91,.72),new B.Vector3(.86,.78,.78),bodyMat);
+    const neck=new B.TransformNode("neck pivot",scene); neck.position.set(0,1.27,-.78); neck.parent=root;
+    sphere("neck",.76,new B.Vector3(0,.18,-.18),new B.Vector3(.7,.8,.85),bodyMat,neck);
+    const head=new B.TransformNode("head pivot",scene); head.position.set(0,1.58,-1.08); head.parent=root;
+    sphere("head",.9,new B.Vector3(0,.12,-.2),new B.Vector3(.94,.8,1.05),bodyMat,head);
+    sphere("muzzle",.54,new B.Vector3(0,-.08,-.62),new B.Vector3(.9,.58,.72),bellyMat,head);
+    for (const side of [-1,1]) {
+      sphere("nostril",.075,new B.Vector3(side*.18,-.02,-.91),new B.Vector3(1,.7,.55),darkMat,head);
+      sphere("eye socket",.28,new B.Vector3(side*.34,.24,-.52),new B.Vector3(.9,1,.62),darkMat,head);
+      sphere("eye",.19,new B.Vector3(side*.35,.25,-.56),new B.Vector3(.9,1,.65),eyeMat,head);
+      sphere("pupil",.105,new B.Vector3(side*.36,.25,-.615),new B.Vector3(.8,1,.6),pupilMat,head);
+      if (role !== "mage") cone("horn",.42,.2,new B.Vector3(side*.3,.57,-.08),new B.Vector3(0,0,side*-.24),hornMat,head);
+      cone("cheek spike",.28,.14,new B.Vector3(side*.43,-.02,.05),new B.Vector3(0,0,side*.8),hornMat,head);
     }
-    // Tail is a three-joint chain with tapered segments and a spade tip.
-    const tailJoints=[];
-    let tailParent=rootRig;
-    for(let i=0;i<(low?1:3);i++){
+    const tail=[];
+    let parent=root;
+    for(let i=0;i<(quality==="low"?2:3);i++){
       const pivot=new B.TransformNode("tail joint "+i,scene);
-      pivot.position.set(0,i===0?.91:0,i===0?1.05:.57);pivot.parent=tailParent;
-      const seg=B.MeshBuilder.CreateCylinder("tail segment "+i,{height:.78,diameterTop:.12-i*.025,diameterBottom:.3-i*.055,tessellation:10},scene);
-      seg.rotation.x=Math.PI/2;seg.position.z=.38;seg.material=i===2?darkMat:bodyMat;seg.parent=pivot;
-      tailJoints.push(pivot);tailParent=pivot;
+      pivot.position.set(0,i===0?.91:0,i===0?1.05:.57); pivot.parent=parent;
+      const seg=B.MeshBuilder.CreateCylinder("tail segment "+i,{height:.78,diameterTop:.12-i*.025,diameterBottom:.3-i*.055,tessellation:8},scene);
+      seg.rotation.x=Math.PI/2; seg.position.z=.38; seg.material=i===2?darkMat:bodyMat; seg.parent=pivot;
+      tail.push(pivot); parent=pivot;
     }
-    makeSphere("tail spade",.3,new B.Vector3(0,0,.72),new B.Vector3(.55,.5,1.35),darkMat,tailParent);
-    // Wing pivots allow a full flap instead of scaling two detached blobs.
+    sphere("tail tip",.3,new B.Vector3(0,0,.72),new B.Vector3(.55,.5,1.35),darkMat,parent);
     const wings=[];
     for(const side of [-1,1]){
-      const pivot=new B.TransformNode(side<0?"left wing pivot":"right wing pivot",scene);
-      pivot.position.set(side*.63,1.35,.02);pivot.parent=rootRig;
-      const upper=B.MeshBuilder.CreateSphere("wing upper", {diameter:1,segments:14},scene);
-      upper.scaling.set(.95,.12,.68);upper.position.set(side*.48,0,-.08);upper.rotation.z=side*-.18;upper.material=wingMat;upper.parent=pivot;
-      const tip=B.MeshBuilder.CreateSphere("wing tip",{diameter:.62,segments:12},scene);
-      tip.scaling.set(.9,.1,.55);tip.position.set(side*.95,.03,.18);tip.rotation.z=side*-.38;tip.material=wingMat;tip.parent=pivot;
-      for(let j=0;j<3;j++){
-        const rib=B.MeshBuilder.CreateCylinder("wing finger",{height:.72+j*.08,diameter:.045,tessellation:6},scene);
-        rib.position.set(side*(.45+j*.24),.035,-.32+j*.22);rib.rotation.z=side*(Math.PI/2-.25-j*.2);rib.material=hornMat;rib.parent=pivot;
+      const pivot=new B.TransformNode("wing pivot",scene); pivot.position.set(side*.63,1.35,.02); pivot.parent=root;
+      const membrane=sphere("wing membrane",1,new B.Vector3(side*.48,0,-.08),new B.Vector3(.95,.12,.68),wingMat,pivot);
+      membrane.rotation.z=side*-.18;
+      const tip=sphere("wing tip",.62,new B.Vector3(side*.95,.03,.18),new B.Vector3(.9,.1,.55),wingMat,pivot);
+      tip.rotation.z=side*-.38;
+      if(quality!=="low") for(let j=0;j<3;j++){
+        const rib=B.MeshBuilder.CreateCylinder("wing rib",{height:.72+j*.08,diameter:.04,tessellation:5},scene);
+        rib.position.set(side*(.45+j*.24),.035,-.32+j*.22); rib.rotation.z=side*(Math.PI/2-.25-j*.2); rib.material=hornMat; rib.parent=pivot;
       }
-      wings.push({pivot,side});
+      wings.push(pivot);
     }
-    // Four articulated legs, with small ivory claws.
     const legs=[];
-    for(const side of [-1,1])for(const z of [-.58,.72]){
-      const pivot=new B.TransformNode("leg pivot",scene);pivot.position.set(side*.56,.77,z);pivot.parent=rootRig;
-      makeSphere("drake thigh",.48,new B.Vector3(0,-.18,0),new B.Vector3(.72,1,.85),bodyMat,pivot);
-      makeSphere("drake foot",.34,new B.Vector3(0,-.43,-.06),new B.Vector3(1.15,.55,1.2),darkMat,pivot);
-      for(let c=-1;c<=1;c++)makeCone("toe claw",.16,.085,new B.Vector3(c*.105,-.46,-.22),new B.Vector3(Math.PI/2,0,0),clawMat,pivot);
-      legs.push({pivot,side,z});
+    for(const side of [-1,1]) for(const z of [-.58,.72]){
+      const pivot=new B.TransformNode("leg pivot",scene); pivot.position.set(side*.56,.77,z); pivot.parent=root;
+      sphere("thigh",.48,new B.Vector3(0,-.18,0),new B.Vector3(.72,1,.85),bodyMat,pivot);
+      sphere("foot",.34,new B.Vector3(0,-.43,-.06),new B.Vector3(1.15,.55,1.2),darkMat,pivot);
+      if(quality!=="low") for(let c=-1;c<=1;c++) cone("claw",.16,.085,new B.Vector3(c*.105,-.46,-.22),new B.Vector3(Math.PI/2,0,0),hornMat,pivot);
+      legs.push(pivot);
     }
-    creature={body,rootRig,headPivot,neck,tailJoints,legs,baseY:0};
-    wings.forEach((w,i)=>{if(i===0)wingL=w.pivot;else wingR=w.pivot;});
-    const shadow=B.MeshBuilder.CreateDisc("soft creature shadow",{radius:.9,tessellation:24},scene);
-    shadow.rotation.x=Math.PI/2; shadow.position.set(.25,.045,-.55); shadow.scaling.x=1.2; shadow.material=mat("shadow","#52634c");
-    // Keep real-time shadows on the main island props; the ocean stays unshadowed.
-    scene.meshes.forEach(mesh => {
-      if (mesh === sea) return;
-      try { shadows.addShadowCaster(mesh); mesh.receiveShadows = true; } catch (_) {}
-    });
-    // Gentle environmental movement.
+    const shadow=B.MeshBuilder.CreateDisc("creature contact shadow",{radius:.9,tessellation:20},scene);
+    shadow.rotation.x=Math.PI/2; shadow.position.set(.25,.045,-.55); shadow.scaling.x=1.2;
+    shadow.material=material("creature shadow","#52634c");
+    return {root,head,neck,tail,wings,legs,bodyMat,bellyMat,darkMat,wingMat,shadow,element};
+  }
+  function buildIsland(root) {
+    const B=BABYLON, low=quality==="low";
+    engine=new B.Engine(canvas,!low,{preserveDrawingBuffer:false,stencil:false,powerPreference:"high-performance"});
+    engine.setHardwareScalingLevel(low?1.6:quality==="balanced"?1.25:1);
+    scene=new B.Scene(engine); scene.clearColor=new B.Color4(.48,.75,.88,1); scene.skipPointerMovePicking=true;
+    const camera=new B.ArcRotateCamera("island camera",-Math.PI/2.1,1.05,13.5,new B.Vector3(0,.6,0),scene);
+    camera.lowerRadiusLimit=9; camera.upperRadiusLimit=18; camera.lowerBetaLimit=.72; camera.upperBetaLimit=1.32;
+    camera.panningSensibility=0; camera.wheelPrecision=55; camera.attachControl(canvas,true);
+    const hemi=new B.HemisphericLight("sky light",new B.Vector3(0,1,0),scene);
+    hemi.intensity=.82; hemi.groundColor=new B.Color3(.28,.25,.18);
+    const sun=new B.DirectionalLight("sun",new B.Vector3(-.5,-1,.35),scene);
+    sun.position=new B.Vector3(7,12,-6); sun.intensity=1.1;
+    let shadows=null;
+    if(!low){
+      shadows=new B.ShadowGenerator(quality==="high"?1024:512,sun);
+      shadows.useBlurExponentialShadowMap=true; shadows.blurKernel=quality==="high"?8:4; shadows.bias=.0005;
+    }
+    const sand=material("island sand","#b68a54"), grass=material("island grass","#6da64c"), leaf=material("tree leaves","#347a42"), trunk=material("tree wood","#79502e"), stone=material("shore stone","#8a9692"), roof=material("cottage roof","#b95f42"), wall=material("cottage walls","#ead6a5"), water=material("ocean water","#45a9c3",.3);
+    const island=B.MeshBuilder.CreateCylinder("island base",{diameter:12,height:1.25,tessellation:low?32:64},scene);
+    island.position.y=-.65; island.material=sand;
+    const turf=B.MeshBuilder.CreateDisc("island grass top",{radius:5.88,tessellation:low?32:64},scene);
+    turf.rotation.x=Math.PI/2; turf.position.y=.02; turf.material=grass;
+    const ocean=B.MeshBuilder.CreateGround("ocean",{width:200,height:200,subdivisions:1},scene);
+    ocean.position.y=-1.34; ocean.material=water;
+    const path=B.MeshBuilder.CreateGround("island path",{width:1.15,height:6,subdivisions:1},scene);
+    path.position.set(-1.05,.035,.3); path.rotation.y=-.42; path.material=sand;
+    const shadowCasters=[];
+    function tree(x,z,scale=1){
+      const t=B.MeshBuilder.CreateCylinder("tree trunk",{height:1.15*scale,diameter:.25*scale,tessellation:7},scene);
+      t.position.set(x,.55*scale,z); t.material=trunk;
+      const crown=B.MeshBuilder.CreateSphere("tree crown",{diameter:1.45*scale,segments:low?7:10},scene);
+      crown.position.set(x,1.45*scale,z); crown.scaling.y=.95; crown.material=leaf;
+      if(shadows) shadowCasters.push(t,crown);
+    }
+    const treePositions=[[-4,-1,1],[-3.7,2,.8],[3.7,-2,.9],[4,1,1.05],[1.6,4,.75],[-1.8,4,.8]];
+    (low?treePositions.slice(0,3):treePositions).forEach(p=>tree(...p));
+    function house(x,z,scale=1){
+      const base=B.MeshBuilder.CreateBox("island cottage",{width:1.7*scale,height:1.35*scale,depth:1.5*scale},scene);
+      base.position.set(x,.72*scale,z); base.material=wall;
+      const top=B.MeshBuilder.CreateCylinder("cottage roof",{height:1.25*scale,diameterTop:0,diameterBottom:2.15*scale,tessellation:4},scene);
+      top.rotation.y=Math.PI/4; top.position.set(x,1.95*scale,z); top.material=roof;
+      if(shadows) shadowCasters.push(base,top);
+      const door=B.MeshBuilder.CreateBox("cottage door",{width:.38*scale,height:.75*scale,depth:.08},scene);
+      door.position.set(x,.42*scale,z-.79*scale); door.material=trunk;
+    }
+    house(2.1,1.45,.85); house(-2.2,-2.05,.68);
+    for(let i=0;i<(low?4:8);i++){
+      const a=i*Math.PI*2/8,x=Math.cos(a)*4.8,z=Math.sin(a)*4.8;
+      const rock=B.MeshBuilder.CreateSphere("shore rock",{diameter:.42+(i%3)*.12,segments:7},scene);
+      rock.position.set(x,.08,z); rock.scaling.y=.55; rock.material=stone;
+    }
+    const monster=(window.MW?.getState?.()?.monsters||[])[0];
+    const species=monster?.species_id||"starter-ember";
+    creatureParts=makeCreature(species); rig=creatureParts;
+    if(shadows){[island,turf,path,...shadowCasters].forEach(mesh=>{shadows.addShadowCaster(mesh);mesh.receiveShadows=true;});}
     const clouds=[];
-    for(let i=0;i<3;i++){
-      const c=B.MeshBuilder.CreateSphere("cloud",{diameter:1.1,segments:8},scene);
-      c.scaling=new B.Vector3(1.7,.35,.65); c.position.set(-5+i*4,5.1, -3+(i%2)*5); c.material=mat("cloud "+i,"#f5fbff");
-      clouds.push(c);
+    if(!low) for(let i=0;i<3;i++){
+      const cloud=B.MeshBuilder.CreateSphere("distant cloud",{diameter:1.1,segments:7},scene);
+      cloud.scaling.set(1.7,.35,.65); cloud.position.set(-5+i*4,5.1,-3+(i%2)*5); cloud.material=material("cloud "+i,"#f5fbff");
+      clouds.push(cloud);
     }
+    scene.onPointerObservable.add(info=>{
+      if(info.type===B.PointerEventTypes.POINTERPICK && info.pickInfo?.hit){
+        let node=info.pickInfo.pickedMesh;
+        while(node && node!==scene){if(node===rig?.root){rig.root.scaling.setAll(1.08);setTimeout(()=>{if(rig?.root)rig.root.scaling.setAll(1);},180);break;}node=node.parent;}
+      }
+    });
     engine.runRenderLoop(()=>{
-      if(!scene || !scene.activeCamera) return;
-      frame += engine.getDeltaTime()/1000;
-      creature.rootRig.position.y=.035+Math.sin(frame*2.05)*.055;
-      creature.rootRig.rotation.y=Math.sin(frame*.72)*.055;
-      creature.headPivot.rotation.y=Math.sin(frame*1.15)*.11;
-      creature.headPivot.rotation.x=Math.sin(frame*1.7)*.035;
-      creature.neck.rotation.x=Math.sin(frame*1.4)*.035;
-      wingL.rotation.x=-.12+Math.sin(frame*3.25)*.28;
-      wingR.rotation.x=.12-Math.sin(frame*3.25)*.28;
-      wingL.rotation.z=-.18+Math.sin(frame*3.25)*.16;
-      wingR.rotation.z=.18-Math.sin(frame*3.25)*.16;
-      creature.tailJoints.forEach((joint,i)=>{joint.rotation.y=Math.sin(frame*1.45-i*.55)*(.12+i*.045);});
-      creature.legs.forEach((leg,i)=>{leg.pivot.rotation.x=Math.sin(frame*2.05+i*Math.PI/2)*.045;});
-      clouds.forEach((c,i)=>{c.position.x=-5+((frame*.18+i*4)%13)});
+      if(!scene?.activeCamera)return;
+      tick+=Math.min(engine.getDeltaTime()/1000,.05);
+      if(rig){
+        rig.root.position.y=.035+Math.sin(tick*2.05)*.055;
+        rig.root.rotation.y=Math.sin(tick*.72)*.055;
+        rig.head.rotation.y=Math.sin(tick*1.15)*.11;
+        rig.head.rotation.x=Math.sin(tick*1.7)*.035;
+        rig.neck.rotation.x=Math.sin(tick*1.4)*.035;
+        rig.wings[0].rotation.x=-.12+Math.sin(tick*3.25)*.28;
+        rig.wings[1].rotation.x=.12-Math.sin(tick*3.25)*.28;
+        rig.wings[0].rotation.z=-.18+Math.sin(tick*3.25)*.16;
+        rig.wings[1].rotation.z=.18-Math.sin(tick*3.25)*.16;
+        rig.tail.forEach((joint,i)=>joint.rotation.y=Math.sin(tick*1.45-i*.55)*(.12+i*.045));
+        rig.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(tick*2.05+i*Math.PI/2)*.045);
+      }
+      clouds.forEach((cloud,i)=>cloud.position.x=-5+((tick*.18+i*4)%13));
       scene.render();
     });
+    root.dataset.quality=quality; root.dataset.ready="true";
     window.addEventListener("resize",resizeHandler,{passive:true});
-    root.dataset.ready="true";\n    root.dataset.quality=quality;
   }
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src; script.async = true;
-      script.onload = resolve; script.onerror = () => reject(new Error("3D model loader unavailable"));
-      document.head.appendChild(script);
-    });
+  async function loadGlb(token){
+    if(!window.MWAssets||!scene)return false;
+    const manifest=await window.MWAssets.manifest();
+    const bundle=manifest.bundles.find(x=>x.id==="creatures-pack-01");
+    const asset=bundle?.assets?.find(x=>x.id==="starter-creature-glb"&&x.format==="glb");
+    if(!asset)return false;
+    await window.MWAssets.loadBundle(bundle.id);
+    if(token!==mountToken||!scene)return false;
+    await script(LOADERS,"loaders");
+    const url=await window.MWAssets.assetUrl(bundle.id,asset.id);
+    try{
+      const imported=await BABYLON.SceneLoader.ImportMeshAsync("","",url,scene,undefined,".glb");
+      if(token!==mountToken||!scene){imported.meshes.forEach(m=>m.dispose());return false;}
+      const meshes=imported.meshes.filter(m=>m.getTotalVertices?.()>0);
+      if(!meshes.length)throw new Error("GLB contains no renderable mesh");
+      const holder=new BABYLON.TransformNode("authored creature model",scene);
+      meshes.forEach(m=>{m.parent=holder;});
+      holder.position.set(.25,0,-.55); holder.scaling.setAll(Number(asset.scale)>0?Number(asset.scale):1);
+      if(rig)rig.root.setEnabled(false);
+      (imported.animationGroups||[]).forEach(group=>group.start(true));
+      creatureParts={...creatureParts,authored:holder,animationGroups:imported.animationGroups||[]};
+      return true;
+    }finally{URL.revokeObjectURL(url);}
   }
-  async function loadGlbCreature(token) {
-    if (!window.MWAssets || !scene || !creature) return false;
-    try {
-      const manifest = await window.MWAssets.manifest();
-      const bundle = manifest.bundles.find(item => item.id === "creatures-pack-01");
-      const asset = bundle?.assets?.find(item => item.id === "starter-creature-glb" && item.format === "glb");
-      if (!asset) return false;
-      await window.MWAssets.loadBundle("creatures-pack-01");
-      if (token !== mountToken || !scene) return false;
-      if (!BABYLON.SceneLoader) await loadScript("https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js");
-      const url = await window.MWAssets.assetUrl("creatures-pack-01", asset.id);
-      try {
-        const imported = await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene);
-        if (token !== mountToken || !scene) { imported.meshes.forEach(mesh => mesh.dispose()); return false; }
-        const meshes = imported.meshes.filter(mesh => mesh !== scene.meshes[0] && mesh.getTotalVertices?.() > 0);
-        if (!meshes.length) throw new Error("GLB contains no renderable meshes");
-        const container = new BABYLON.TransformNode("starter GLB creature", scene);
-        meshes.forEach(mesh => { mesh.parent = container; });
-        container.position.set(.25, 0, -.55);
-        container.scaling.setAll(Number(asset.scale) > 0 ? Number(asset.scale) : 1);
-        creature.rootRig.setEnabled(false);
-        creature.glbRoot = container;
-        return true;
-      } finally { URL.revokeObjectURL(url); }
-    } catch (error) {
-      console.warn("Starter GLB unavailable; retaining original procedural creature:", error);
-      return false;
+  function updateState(){
+    const root=$("#mw-scene");
+    if(!root||!window.MW?.getState)return;
+    const monsters=window.MW.getState()?.monsters||[];
+    let label=root.querySelector("[data-mw-world-status]");
+    if(!label){label=document.createElement("div");label.dataset.mwWorldStatus="1";label.className="mw-world-status";root.appendChild(label);}
+    const first=monsters[0];
+    const species=first?.species_id;
+    label.textContent=first ? (window.MW.getData()?.species?.[species]?.en||species)+" · Lv "+first.level+" · "+monsters.length+" monsters" : "Your island is waiting for its first creature";
+    if(species&&species!==currentSpecies&&rig){
+      currentSpecies=species;
+      const palette=palettes[window.MW.getData()?.species?.[species]?.el]||palettes.Fire;
+      rig.bodyMat.diffuseColor=BABYLON.Color3.FromHexString(palette[0]);
+      rig.bellyMat.diffuseColor=BABYLON.Color3.FromHexString(palette[1]);
+      rig.darkMat.diffuseColor=BABYLON.Color3.FromHexString(palette[2]);
+      rig.wingMat.diffuseColor=BABYLON.Color3.FromHexString(palette[2]);
     }
   }
-  function syncGameState() {
-    const root=$("#mw-scene");
-    if(!root || !window.MW?.getState) return;
-    const monsters=window.MW.getState()?.monsters||[];
-    let note=root.querySelector("[data-mw-world-status]");
-    if(!note){note=document.createElement("div");note.dataset.mwWorldStatus="1";note.className="mw-world-status";root.appendChild(note);}
-    note.textContent=monsters.length ? "وحوشك: "+monsters.length+" · أعلى مستوى: "+Math.max(...monsters.map(m=>Number(m.level)||1)) : "جزيرتك في انتظار أول وحش";
-  }
-  function disposeScene() {
+  function dispose(){
     mountToken++;
-    if(engine) engine.stopRenderLoop();
+    if(engine)engine.stopRenderLoop();
     scene?.dispose(); engine?.dispose();
     window.removeEventListener("resize",resizeHandler);
-    engine=null; scene=null; canvas=null; creature=null; wingL=null; wingR=null;
+    engine=null;scene=null;canvas=null;rig=null;creatureParts=null;
     const root=$("#mw-scene");
     if(root){root.dataset.mounted="0";root.dataset.ready="";root.querySelector("canvas")?.remove();root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");}
   }
-  async function mount() {
+  async function mount(){
     const root=$("#mw-scene");
-    if(!root) return;
-    if(root.dataset.mounted==="1") return;
-    root.dataset.mounted="1";
-    const token=++mountToken;
-    canvas=document.createElement("canvas"); canvas.className="mw-canvas"; canvas.setAttribute("aria-label","3D island game scene");
+    if(!root||root.dataset.mounted==="1")return;
+    root.dataset.mounted="1";const token=++mountToken;
+    quality=lowTier()?"low":((Number(navigator.deviceMemory)||0)>=8&&(Number(navigator.hardwareConcurrency)||0)>=8?"high":"balanced");
+    canvas=document.createElement("canvas");canvas.className="mw-canvas";canvas.setAttribute("aria-label","3D island");
     root.appendChild(canvas);
-    try {
-      status(root,"جاري تجهيز ملفات عالم اللعبة…");
-      if (window.MWAssets) {
-        window.addEventListener("mw:asset-progress", event => {
-          const p = event.detail || {};
-          if (p.bundle === "starter-island" && p.phase === "start") status(root, "جاري تجهيز ملفات الجزيرة…");
-          if (p.bundle === "starter-island" && p.phase === "complete") status(root, "تم تجهيز ملفات الجزيرة");
-        });
-        try { await window.MWAssets.loadBundle("starter-island"); }
-        catch (assetError) { console.warn("Starter asset bundle unavailable; using built-in scene:", assetError); }
+    try{
+      const loader=window.MWAssets;
+      if(loader){
+        status(root,"Preparing island assets…");
+        try{await loader.loadBundle("starter-island");}catch(error){console.warn("Starter island assets skipped:",error);}
       }
-      await loadRuntime();
-      if(token!==mountToken || $("#mw-scene")!==root) return;
-      status(root,"جاري بناء الجزيرة والوحش الأول…");
+      await script(RUNTIME,"runtime");
+      if(token!==mountToken||$("#mw-scene")!==root)return;
+      status(root,"Building your island…");
       buildIsland(root);
+      currentSpecies=(window.MW?.getState?.()?.monsters||[])[0]?.species_id||"";
+      updateState();
+      try{await loadGlb(token);}catch(error){console.warn("Optional authored GLB unavailable; procedural creature remains active:",error);}
+      if(token!==mountToken||$("#mw-scene")!==root)return;
       root.classList.add("mw-scene-ready");
-      syncGameState();
-      status(root,"اسحب لتحريك الكاميرا");
-      setTimeout(()=>{const n=root.querySelector("[data-mw-loading]");if(n)n.classList.add("mw-fade")},2600);
-    } catch(err) {
-      console.error("MONSTER WORLD 3D scene:",err);
-      status(root,"تعذر تحميل محرك 3D. تحقق من الاتصال ثم أعد فتح اللعبة.");
+      status(root,"Drag to rotate · Tap your creature");
+      setTimeout(()=>{const node=root.querySelector("[data-mw-loading]");if(node)node.classList.add("mw-fade");},2400);
+    }catch(error){
+      console.error("MONSTER WORLD scene failed:",error);
+      status(root,"3D scene could not start. Reopen the game when connected.");
       root.classList.add("mw-scene-error");
     }
   }
-  document.addEventListener("mw:render",()=>{ if($("#mw-scene")) mount(); else disposeScene(); });
-  document.addEventListener("mw:state",syncGameState);
-  document.addEventListener("DOMContentLoaded",()=>{ if($("#mw-scene")) mount(); });
-  window.addEventListener("pagehide",disposeScene);
+  document.addEventListener("mw:render",()=>{if($("#mw-scene"))mount();else dispose();});
+  document.addEventListener("mw:state",updateState);
+  document.addEventListener("DOMContentLoaded",()=>{if($("#mw-scene"))mount();});
+  window.addEventListener("pagehide",dispose);
 })();
