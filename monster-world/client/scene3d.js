@@ -3,7 +3,7 @@
   const RUNTIME = "https://cdn.babylonjs.com/babylon.js";
   const LOADERS = "https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js";
   let runtimePromise = null, loaderPromise = null, engine = null, scene = null, canvas = null, activeRoot = null;
-  let rig = null, creatureParts = null, quality = "low", mountToken = 0, tick = 0, currentSpecies = "", currentStage = 0;
+  let rig = null, creatureParts = null, quality = "low", mountToken = 0, tick = 0, currentSpecies = "", currentStage = 0, evolutionEffect = null;
   const $ = selector => document.querySelector(selector);
   const palettes = {
     Fire:["#d96532","#f5b45e","#8f3d2d","#f8dfad"], Water:["#318bc4","#9ce4ef","#245a87","#d8f7ff"],
@@ -228,7 +228,9 @@
       effectMat.emissiveColor=B.Color3.FromHexString(color[0]);
       projectile.position.copyFrom(from);projectile.isVisible=!!entry?.dmg;
       impact.position.copyFrom(to);impact.position.y=.08;impact.isVisible=false;
-      meta.effect={from,to,elapsed:0,duration:.34,actor,originX:actor.root.position.x};
+      const move=String(entry?.move||"").toLowerCase();
+      const motion=actor.bird?"swoop":actor.aquatic?"surge":actor.moth?"flutter":actor.deer?"vine":actor.tank?"guard":actor.role==="speedster"?"dash":actor.role==="mage"?"cast":"strike";
+      meta.effect={from,to,elapsed:0,duration:.52,actor,originX:actor.root.position.x,originY:actor.root.position.y,originRot:actor.root.rotation.z,motion,move};
       if(entry?.heal){impactMat.diffuseColor=new B.Color3(.35,.95,.58);impactMat.emissiveColor=new B.Color3(.15,.8,.38);impact.position.copyFrom(from);impact.position.y=.08;impact.isVisible=true;}
     };
     scene.metadata=meta;
@@ -241,9 +243,15 @@
         fx.elapsed+=dt;const t=Math.min(1,fx.elapsed/fx.duration),smooth=t*t*(3-2*t);
         projectile.position=B.Vector3.Lerp(fx.from,fx.to,smooth);
         projectile.scaling.setAll(.55+Math.sin(t*Math.PI)*.7);
-        fx.actor.root.position.x=fx.originX+(fx.actor===playerRig?1:-1)*Math.sin(t*Math.PI)*.42;
+        const direction=fx.actor===playerRig?1:-1, pulse=Math.sin(t*Math.PI);
+        fx.actor.root.position.x=fx.originX+direction*pulse*(fx.motion==="dash"?.82:fx.motion==="swoop"?.62:.38);
+        fx.actor.root.position.y=fx.originY+(fx.motion==="swoop"?.48:fx.motion==="surge"?.2:0)*pulse;
+        fx.actor.root.rotation.z=fx.motion==="swoop"?direction*pulse*.42:fx.motion==="guard"?pulse*.08:fx.motion==="strike"?-direction*pulse*.16:0;
+        if(fx.motion==="surge")fx.actor.tail.forEach((joint,i)=>joint.rotation.y+=Math.sin(t*Math.PI*3+i)*.16);
+        if(fx.motion==="flutter")fx.actor.wings.forEach((wing,i)=>wing.rotation.x+=(i?1:-1)*pulse*.32);
+        if(fx.motion==="guard")fx.actor.root.scaling.setAll(1+pulse*.08);
         impact.position.copyFrom(fx.to);impact.position.y=.08;impact.scaling.setAll(.35+t*1.25);impact.isVisible=t>.72;
-        if(t>=1){projectile.isVisible=false;impact.isVisible=false;fx.actor.root.position.x=fx.originX;meta.effect=null;}
+        if(t>=1){projectile.isVisible=false;impact.isVisible=false;fx.actor.root.position.x=fx.originX;fx.actor.root.position.y=fx.originY;fx.actor.root.rotation.z=fx.originRot;fx.actor.root.scaling.setAll(fx.actor.tank?1.12:1);meta.effect=null;}
       }
       scene.render();
     });
@@ -352,6 +360,7 @@
       if(!scene?.activeCamera)return;
       tick+=Math.min(engine.getDeltaTime()/1000,.05);
       if(rig)animateCreature(rig,tick,0);
+      if(evolutionEffect){const fx=evolutionEffect;fx.elapsed+=Math.min(engine.getDeltaTime()/1000,.05);const t=Math.min(1,fx.elapsed/fx.duration),ease=1-Math.pow(1-t,3);fx.parts.root.scaling.setAll((fx.parts.tank?1.12:1)*(.12+ease*.88));fx.ring.scaling.setAll(.45+ease*1.8);fx.ring.position.y=.12+Math.sin(t*Math.PI)*.5;if(t>=1){fx.ring.dispose();evolutionEffect=null;}}
       clouds.forEach((cloud,i)=>cloud.position.x=-5+((tick*.18+i*4)%13));
       scene.render();
     });
@@ -382,6 +391,14 @@
       return true;
     }finally{URL.revokeObjectURL(url);}
   }
+  function beginEvolutionReveal(parts){
+    if(!parts?.root||!scene)return;
+    evolutionEffect?.ring?.dispose();
+    const ring=BABYLON.MeshBuilder.CreateTorus("evolution reveal ring",{diameter:2.4,thickness:.12,tessellation:quality==="low"?16:32},scene);
+    ring.position.set(.25,.12,-.55);ring.rotation.x=Math.PI/2;
+    const glow=material("evolution reveal glow","#f6d36d",.25);glow.emissiveColor=new BABYLON.Color3(.95,.65,.2);ring.material=glow;
+    parts.root.scaling.setAll(.12);evolutionEffect={parts,ring,elapsed:0,duration:1.15};
+  }
   function updateState(){
     const battleRoot=$("#mw-battle-scene");
     if(battleRoot&&scene?.metadata?.battleRigs){
@@ -406,11 +423,12 @@
     label.textContent=first ? (window.MW.getData()?.species?.[species]?.en||species)+" · Lv "+first.level+" · "+monsters.length+" monsters" : "Your island is waiting for its first creature";
     const stage=first?.stage||1;
     if(first&&rig&&(species!==currentSpecies||stage!==currentStage)){
-      const oldRig=rig;
+      const oldRig=rig, evolved=stage>currentStage;
       oldRig.root?.dispose(false,true);
       oldRig.shadow?.dispose();
       rig=makeCreature(species,first.el,.25,-.55,0,stage);
       creatureParts=rig;currentSpecies=species;currentStage=stage;
+      if(evolved)beginEvolutionReveal(rig);
     }
   }
   function dispose(){
@@ -425,7 +443,7 @@
       root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");
       root.classList.remove("mw-scene-ready","mw-scene-error");
     }
-    activeRoot=null;engine=null;scene=null;canvas=null;rig=null;creatureParts=null;currentSpecies="";currentStage=0;
+    activeRoot=null;engine=null;scene=null;canvas=null;rig=null;creatureParts=null;currentSpecies="";currentStage=0;evolutionEffect=null;
   }
   async function mount(){
     const root=$("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene");
