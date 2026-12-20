@@ -230,7 +230,7 @@
       impact.position.copyFrom(to);impact.position.y=.08;impact.isVisible=false;
       const move=String(entry?.move||"").toLowerCase();
       const motion=actor.bird?"swoop":actor.aquatic?"surge":actor.moth?"flutter":actor.deer?"vine":actor.tank?"guard":actor.role==="speedster"?"dash":actor.role==="mage"?"cast":"strike";
-      meta.effect={from,to,elapsed:0,duration:.52,actor,originX:actor.root.position.x,originY:actor.root.position.y,originRot:actor.root.rotation.z,motion,move};
+      meta.effect={from,to,elapsed:0,duration:.52,actor,originX:actor.root.position.x,originY:actor.root.position.y,originRot:actor.root.rotation.z,baseScale:actor.root.scaling.x,motion,move};
       if(entry?.heal){impactMat.diffuseColor=new B.Color3(.35,.95,.58);impactMat.emissiveColor=new B.Color3(.15,.8,.38);impact.position.copyFrom(from);impact.position.y=.08;impact.isVisible=true;}
     };
     scene.metadata=meta;
@@ -251,7 +251,7 @@
         if(fx.motion==="flutter")fx.actor.wings.forEach((wing,i)=>wing.rotation.x+=(i?1:-1)*pulse*.32);
         if(fx.motion==="guard")fx.actor.root.scaling.setAll(1+pulse*.08);
         impact.position.copyFrom(fx.to);impact.position.y=.08;impact.scaling.setAll(.35+t*1.25);impact.isVisible=t>.72;
-        if(t>=1){projectile.isVisible=false;impact.isVisible=false;fx.actor.root.position.x=fx.originX;fx.actor.root.position.y=fx.originY;fx.actor.root.rotation.z=fx.originRot;fx.actor.root.scaling.setAll(fx.actor.tank?1.12:1);meta.effect=null;}
+        if(t>=1){projectile.isVisible=false;impact.isVisible=false;fx.actor.root.position.x=fx.originX;fx.actor.root.position.y=fx.originY;fx.actor.root.rotation.z=fx.originRot;fx.actor.root.scaling.setAll(fx.baseScale);meta.effect=null;}
       }
       scene.render();
     });
