@@ -65,3 +65,27 @@ The client loads `assets/manifest.json` through `asset-loader.js`. Each bundle i
 - `MWAssets.loadBundle(id)` returns a map of cached/downloaded Responses. `MWAssets.assetUrl(bundleId, assetId)` creates a Blob URL suitable for a GLB loader.
 
 **Current limitation:** the checked-in manifest intentionally has empty asset arrays. The scene has an optional GLB import route for `starter-creature-glb` in `creatures-pack-01`, including the Babylon glTF plugin and animation-group playback, but it is dormant until an original, tested GLB is added. The downloader/cache plumbing is implemented, but no original production GLB models, animation clips, textures, or VFX have been authored and published yet. The scene therefore retains its procedural proof-of-concept creature until those assets exist.
+
+
+## Original GLB authoring source
+
+The first repeatable source-asset generator is checked in at
+`monster-world/tools/generate_starter_creature.py`. It runs inside Blender
+and creates an original stylized starter creature with a compact armature,
+weighted mesh parts, elemental material palette, and four animation clips:
+`MW_Idle`, `MW_Walk`, `MW_Attack`, and `MW_Hatch`. The clips are placed
+on separate NLA tracks so the glTF exporter can preserve them as distinct
+animations in the GLB.
+
+From the `monster-world/tools` directory, generate the asset with:
+
+```bash
+blender --background --python generate_starter_creature.py -- --output ../client/assets/models/starter-creature.glb --element Fire
+```
+
+Use another supported `--element` value to produce an alternate material
+palette. This is an authoring starting point, not a finished species library:
+the model still needs visual review, export/import validation in Babylon.js,
+mobile size profiling, and gameplay animation-state mapping before it is
+referenced by the production manifest. CI currently checks Python syntax only;
+it does not install Blender or claim to have rendered/exported the GLB.
