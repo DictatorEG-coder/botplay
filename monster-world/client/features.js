@@ -60,6 +60,7 @@
     if(!state()||!data())return;
     nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
     main.innerHTML=({monsters,farm:()=>island?farm():"Loading…",build:()=>island?build():"Loading…",breed,train:()=>train()})[active]();
+    document.dispatchEvent(new Event("mw:render"));
   }
   document.addEventListener("click",async e=>{
     const tab=e.target.closest("nav [data-feature-tab]");
