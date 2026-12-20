@@ -3,6 +3,7 @@
   const CDN = "https://cdn.babylonjs.com/babylon.js";
   let loading = null, engine = null, scene = null, canvas = null, creature = null, wingL = null, wingR = null, tail = null, frame = 0, lastState = null, quality = "low";
   const $ = s => document.querySelector(s);
+  const resizeHandler = () => engine?.resize();
   const status = (el, msg) => { const n = el?.querySelector("[data-mw-loading]"); if (n) n.textContent = msg; };
   function loadRuntime() {
     if (window.BABYLON) return Promise.resolve();
@@ -168,7 +169,7 @@
       clouds.forEach((c,i)=>{c.position.x=-5+((frame*.18+i*4)%13)});
       scene.render();
     });
-    window.addEventListener("resize",()=>engine?.resize(),{passive:true});
+    window.addEventListener("resize",resizeHandler,{passive:true});
     root.dataset.ready="true";\n    root.dataset.quality=quality;
   }
   function loadScript(src) {
@@ -206,6 +207,22 @@
       return false;
     }
   }
+  function syncGameState() {
+    const root=$("#mw-scene");
+    if(!root || !window.MW?.getState) return;
+    const monsters=window.MW.getState()?.monsters||[];
+    let note=root.querySelector("[data-mw-world-status]");
+    if(!note){note=document.createElement("div");note.dataset.mwWorldStatus="1";note.className="mw-world-status";root.appendChild(note);}
+    note.textContent=monsters.length ? "وحوشك: "+monsters.length+" · أعلى مستوى: "+Math.max(...monsters.map(m=>Number(m.level)||1)) : "جزيرتك في انتظار أول وحش";
+  }
+  function disposeScene() {
+    if(engine) engine.stopRenderLoop();
+    scene?.dispose(); engine?.dispose();
+    window.removeEventListener("resize",resizeHandler);
+    engine=null; scene=null; canvas=null; creature=null; wingL=null; wingR=null;
+    const root=$("#mw-scene");
+    if(root){root.dataset.mounted="0";root.dataset.ready="";root.querySelector("canvas")?.remove();root.querySelector("[data-mw-loading]")?.classList.remove("mw-fade");}
+  }
   async function mount() {
     const root=$("#mw-scene");
     if(!root) return;
@@ -228,6 +245,7 @@
       status(root,"جاري بناء الجزيرة والوحش الأول…");
       buildIsland(root);
       root.classList.add("mw-scene-ready");
+      syncGameState();
       status(root,"اسحب لتحريك الكاميرا");
       setTimeout(()=>{const n=root.querySelector("[data-mw-loading]");if(n)n.classList.add("mw-fade")},2600);
     } catch(err) {
@@ -236,7 +254,8 @@
       root.classList.add("mw-scene-error");
     }
   }
-  document.addEventListener("mw:render",()=>{ if($("#mw-scene")) mount(); });
+  document.addEventListener("mw:render",()=>{ if($("#mw-scene")) mount(); else disposeScene(); });
+  document.addEventListener("mw:state",syncGameState);
   document.addEventListener("DOMContentLoaded",()=>{ if($("#mw-scene")) mount(); });
-  window.addEventListener("pagehide",()=>{engine?.stopRenderLoop();scene?.dispose();engine?.dispose();engine=null;scene=null});
+  window.addEventListener("pagehide",disposeScene);
 })();
