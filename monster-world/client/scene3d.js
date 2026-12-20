@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const CDN = "https://cdn.babylonjs.com/babylon.js";
-  let loading = null, engine = null, scene = null, canvas = null, creature = null, wingL = null, wingR = null, tail = null, frame = 0, lastState = null, quality = "low";
+  let loading = null, engine = null, scene = null, canvas = null, creature = null, wingL = null, wingR = null, tail = null, frame = 0, lastState = null, quality = "low", mountToken = 0;
   const $ = s => document.querySelector(s);
   const resizeHandler = () => engine?.resize();
   const status = (el, msg) => { const n = el?.querySelector("[data-mw-loading]"); if (n) n.textContent = msg; };
@@ -180,7 +180,7 @@
       document.head.appendChild(script);
     });
   }
-  async function loadGlbCreature() {
+  async function loadGlbCreature(token) {
     if (!window.MWAssets || !scene || !creature) return false;
     try {
       const manifest = await window.MWAssets.manifest();
@@ -188,10 +188,12 @@
       const asset = bundle?.assets?.find(item => item.id === "starter-creature-glb" && item.format === "glb");
       if (!asset) return false;
       await window.MWAssets.loadBundle("creatures-pack-01");
+      if (token !== mountToken || !scene) return false;
       if (!BABYLON.SceneLoader) await loadScript("https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js");
       const url = await window.MWAssets.assetUrl("creatures-pack-01", asset.id);
       try {
         const imported = await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene);
+        if (token !== mountToken || !scene) { imported.meshes.forEach(mesh => mesh.dispose()); return false; }
         const meshes = imported.meshes.filter(mesh => mesh !== scene.meshes[0] && mesh.getTotalVertices?.() > 0);
         if (!meshes.length) throw new Error("GLB contains no renderable meshes");
         const container = new BABYLON.TransformNode("starter GLB creature", scene);
@@ -216,6 +218,7 @@
     note.textContent=monsters.length ? "وحوشك: "+monsters.length+" · أعلى مستوى: "+Math.max(...monsters.map(m=>Number(m.level)||1)) : "جزيرتك في انتظار أول وحش";
   }
   function disposeScene() {
+    mountToken++;
     if(engine) engine.stopRenderLoop();
     scene?.dispose(); engine?.dispose();
     window.removeEventListener("resize",resizeHandler);
@@ -228,6 +231,7 @@
     if(!root) return;
     if(root.dataset.mounted==="1") return;
     root.dataset.mounted="1";
+    const token=++mountToken;
     canvas=document.createElement("canvas"); canvas.className="mw-canvas"; canvas.setAttribute("aria-label","3D island game scene");
     root.appendChild(canvas);
     try {
@@ -242,6 +246,7 @@
         catch (assetError) { console.warn("Starter asset bundle unavailable; using built-in scene:", assetError); }
       }
       await loadRuntime();
+      if(token!==mountToken || $("#mw-scene")!==root) return;
       status(root,"جاري بناء الجزيرة والوحش الأول…");
       buildIsland(root);
       root.classList.add("mw-scene-ready");
