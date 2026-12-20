@@ -27,4 +27,5 @@ jobs:
           node --check monster-world/client/asset-loader.js
           node --check monster-world/client/scene3d.js
           node --check monster-world/client/features.js
+          node -e "const fs=require('fs');const h=fs.readFileSync('monster-world/client/index.html','utf8');for(const m of h.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)){if(m[1].trim())new Function(m[1]);}"
           node -e "JSON.parse(require('fs').readFileSync('monster-world/client/assets/manifest.json', 'utf8'))"
