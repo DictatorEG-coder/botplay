@@ -159,7 +159,7 @@
       if(p&&e)hud.textContent=p.name+" "+p.hp+"/"+p.maxhp+"  ⚔  "+e.name+" "+e.hp+"/"+e.maxhp;
     };
     updateHud();
-    scene.metadata={battleRigs:[playerRig,enemyRig],updateHud,lastLogLength:(window.MW?.getBattleLog?.()||[]).length};
+    scene.metadata={battleRigs:[playerRig,enemyRig],updateHud,lastLogSignature:JSON.stringify((window.MW?.getBattleLog?.()||[]).slice(-1)[0]||null)};
     engine.runRenderLoop(()=>{
       if(!scene?.activeCamera)return;
       tick+=Math.min(engine.getDeltaTime()/1000,.05);
@@ -273,13 +273,14 @@
   function updateState(){
     const battleRoot=$("#mw-battle-scene");
     if(battleRoot&&scene?.metadata?.battleRigs){
-      const log=window.MW?.getBattleLog?.()||[],meta=scene.metadata;
-      if(log.length>meta.lastLogLength){
-        const last=log[log.length-1],actor=last.who==="p"?meta.battleRigs[0]:meta.battleRigs[1];
+      const log=window.MW?.getBattleLog?.()||[],meta=scene.metadata,last=log[log.length-1];
+      const signature=JSON.stringify(last||null);
+      if(last&&signature!==meta.lastLogSignature){
+        const actor=last.who==="p"?meta.battleRigs[0]:meta.battleRigs[1];
         const original=actor.root.position.x,direction=last.who==="p"?1:-1;
         actor.root.position.x=original+direction*.48;
         setTimeout(()=>{if(actor?.root)actor.root.position.x=original;},220);
-        meta.lastLogLength=log.length;
+        meta.lastLogSignature=signature;
       }
       meta.updateHud?.();
       return;
