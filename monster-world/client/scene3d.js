@@ -169,6 +169,37 @@
     root.dataset.quality=quality;root.dataset.ready="true";
     window.addEventListener("resize",resizeHandler,{passive:true});
   }
+  function buildHatch(root) {
+    const B=BABYLON, low=quality==="low";
+    engine=new B.Engine(canvas,!low,{preserveDrawingBuffer:false,stencil:false,powerPreference:"high-performance"});
+    engine.setHardwareScalingLevel(low?1.6:quality==="balanced"?1.25:1);
+    scene=new B.Scene(engine);scene.clearColor=new B.Color4(.16,.22,.34,1);
+    const camera=new B.ArcRotateCamera("hatch camera",-Math.PI/2,1.08,8.6,new B.Vector3(0,1,0),scene);
+    camera.lowerRadiusLimit=7;camera.upperRadiusLimit=11;camera.lowerBetaLimit=.78;camera.upperBetaLimit=1.3;camera.panningSensibility=0;camera.attachControl(canvas,true);
+    const hemi=new B.HemisphericLight("hatch ambient",new B.Vector3(0,1,0),scene);hemi.intensity=.9;
+    const key=new B.DirectionalLight("hatch key",new B.Vector3(-.35,-1,.25),scene);key.position=new B.Vector3(4,9,-5);key.intensity=1.15;
+    const egg=window.MW?.getState?.()?.eggs?.[0],kind=egg?.egg_type||"mystery";
+    const eggColors={common:["#d9c8a0","#fff0c5"],rare:["#4b9ed1","#bceeff"],epic:["#9560c8","#e4c2ff"],legendary:["#d69a35","#fff0a8"],mystery:["#8c9aab","#e9f1ff"]};
+    const colors=eggColors[String(kind).toLowerCase()]||eggColors.mystery;
+    const shell=material("hatch egg shell",colors[0],.35),glow=material("hatch inner light",colors[1],.3);
+    const floorMat=material("hatch platform","#35465e"),gold=material("hatch gold trim","#d8ae58",.35);
+    const platform=B.MeshBuilder.CreateCylinder("hatch dais",{diameter:5.6,height:.35,tessellation:low?32:64},scene);platform.position.y=-.15;platform.material=floorMat;
+    const rim=B.MeshBuilder.CreateTorus("hatch dais rim",{diameter:5.15,thickness:.12,tessellation:low?24:48},scene);rim.position.y=.06;rim.material=gold;
+    const pedestal=B.MeshBuilder.CreateCylinder("egg pedestal",{diameter:2.35,height:.38,tessellation:32},scene);pedestal.position.y=.22;pedestal.material=gold;
+    const eggRoot=new B.TransformNode("hatch egg root",scene);eggRoot.position.y=1.18;
+    const shellMesh=B.MeshBuilder.CreateSphere("mystery egg",{diameter:1.9,segments:low?12:24},scene);shellMesh.scaling.set(.78,1.12,.78);shellMesh.material=shell;shellMesh.parent=eggRoot;
+    const seamPoints=[];for(let i=0;i<=32;i++){const a=i*Math.PI*2/32;seamPoints.push(new B.Vector3(Math.cos(a)*.72,.05+Math.sin(i*2.7)*.035,Math.sin(a)*.72));}
+    const seam=B.MeshBuilder.CreateLines("egg crack seam",{points:seamPoints},scene);seam.color=B.Color3.FromHexString(colors[1]);seam.parent=eggRoot;
+    const core=B.MeshBuilder.CreateSphere("egg inner glow",{diameter:.55,segments:12},scene);core.position.y=-.08;core.material=glow;core.parent=eggRoot;core.visibility=.32;
+    const sparks=[];
+    if(!low)for(let i=0;i<6;i++){const a=i*Math.PI/3,orb=B.MeshBuilder.CreateSphere("hatch mote",{diameter:.11,segments:8},scene);orb.position.set(Math.cos(a)*1.65,1.25+Math.sin(i*2)*.35,Math.sin(a)*1.65);orb.material=glow;sparks.push(orb);}
+    const label=document.createElement("div");label.className="mw-hatch-status";label.dataset.mwHatchStatus="1";root.appendChild(label);
+    const update=()=>{const current=window.MW?.getState?.()?.eggs?.[0];label.textContent=current?(current.egg_type+" · "+(current.ready_at<=window.MW.getTime()?"Ready to hatch":"Incubating")):"No egg incubating · Choose an egg below";};
+    update();scene.metadata={eggRoot,core,sparks,update,eggId:egg?.id||null};
+    scene.onPointerObservable.add(info=>{if(info.type===B.PointerEventTypes.POINTERPICK&&info.pickInfo?.hit&&info.pickInfo.pickedMesh===shellMesh){eggRoot.scaling.setAll(1.08);setTimeout(()=>{if(eggRoot)eggRoot.scaling.setAll(1);},180);}});
+    engine.runRenderLoop(()=>{if(!scene?.activeCamera)return;tick+=Math.min(engine.getDeltaTime()/1000,.05);eggRoot.rotation.y=Math.sin(tick*.7)*.12;eggRoot.position.y=1.18+Math.sin(tick*1.8)*.075;core.visibility=.22+((Math.sin(tick*2.4)+1)*.18);sparks.forEach((orb,i)=>{orb.position.y=1.25+Math.sin(tick*1.5+i)*.3;});scene.render();});
+    root.dataset.quality=quality;root.dataset.ready="true";window.addEventListener("resize",resizeHandler,{passive:true});
+  }
   function buildIsland(root) {
     const B=BABYLON, low=quality==="low";
     engine=new B.Engine(canvas,!low,{preserveDrawingBuffer:false,stencil:false,powerPreference:"high-performance"});
@@ -285,6 +316,8 @@
       meta.updateHud?.();
       return;
     }
+    const hatchRoot=$("#mw-hatch-scene");
+    if(hatchRoot&&scene?.metadata?.hatchEgg){scene.metadata.update?.();return;}
     const root=$("#mw-scene");
     if(!root||!window.MW?.getState)return;
     const monsters=window.MW.getState()?.monsters||[];
@@ -317,7 +350,7 @@
     activeRoot=null;engine=null;scene=null;canvas=null;rig=null;creatureParts=null;currentSpecies="";
   }
   async function mount(){
-    const root=$("#mw-scene")||$("#mw-battle-scene");
+    const root=$("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene");
     if(!root)return;
     if(activeRoot===root&&root.dataset.mounted==="1")return;
     if(activeRoot&&activeRoot!==root)dispose();
@@ -333,17 +366,20 @@
         try{await loader.loadBundle("starter-island");}catch(error){console.warn("Starter island assets skipped:",error);}
       }
       await script(RUNTIME,"runtime");
-      if(token!==mountToken||($("#mw-scene")||$("#mw-battle-scene"))!==root)return;
+      if(token!==mountToken||($("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene"))!==root)return;
       status(root,"Building your island…");
       if(root.id==="mw-battle-scene"){
         buildBattle(root);
+      }else if(root.id==="mw-hatch-scene"){
+        buildHatch(root);
+        scene.metadata.hatchEgg=true;
       }else{
         buildIsland(root);
         currentSpecies=(window.MW?.getState?.()?.monsters||[])[0]?.species_id||"";
         updateState();
         try{await loadGlb(token);}catch(error){console.warn("Optional authored GLB unavailable; procedural creature remains active:",error);}
       }
-      if(token!==mountToken||($("#mw-scene")||$("#mw-battle-scene"))!==root)return;
+      if(token!==mountToken||($("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene"))!==root)return;
       root.classList.add("mw-scene-ready");
       status(root,"Drag to rotate · Tap your creature");
       setTimeout(()=>{const node=root.querySelector("[data-mw-loading]");if(node)node.classList.add("mw-fade");},2400);
@@ -353,8 +389,8 @@
       root.classList.add("mw-scene-error");
     }
   }
-  document.addEventListener("mw:render",()=>{if($("#mw-scene")||$("#mw-battle-scene"))mount();else dispose();});
+  document.addEventListener("mw:render",()=>{if($("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene"))mount();else dispose();});
   document.addEventListener("mw:state",updateState);
-  document.addEventListener("DOMContentLoaded",()=>{if($("#mw-scene")||$("#mw-battle-scene"))mount();});
+  document.addEventListener("DOMContentLoaded",()=>{if($("#mw-scene")||$("#mw-battle-scene")||$("#mw-hatch-scene"))mount();});
   window.addEventListener("pagehide",dispose);
 })();
