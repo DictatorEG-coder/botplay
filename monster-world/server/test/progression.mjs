@@ -1,5 +1,25 @@
 import assert from "node:assert/strict"; import { fresh, T0, k, err, gold, setRes, runner, data } from "./util.mjs"; import { rngFrom, rollBp, levelCap, stats } from "../src/engine.js";
 const { test, done } = runner(); let tg = 1000;
+
+await test("expanded bestiary: 50 base species, 22 hybrids, form metadata and complete evolution paths", async () => {
+  const { p } = await fresh();
+  const base = data.species.filter(s => !s.hybrid), hybrids = data.species.filter(s => s.hybrid);
+  assert.equal(base.length, 50); assert.equal(hybrids.length, 22);
+  assert.equal(new Set(data.species.map(s => s.id)).size, data.species.length);
+  for (const s of data.species) {
+    assert.ok(s.form, "missing form: " + s.id);
+    assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 2), "missing stage 2: " + s.id);
+    assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 3), "missing stage 3: " + s.id);
+  }
+  for (const h of data.hybrids.hybrids) {}
+  for (const recipe of data.recipes) {
+    const odds = p.breedTable(recipe.parent_a, recipe.parent_b);
+    assert.equal(odds[recipe.result], recipe.chance_bp);
+    assert.equal(Object.values(odds).reduce((a,b)=>a+b,0),10000);
+    assert.deepEqual(odds,p.breedTable(recipe.parent_b,recipe.parent_a));
+  }
+});
+
 const mk = async (g, el = "Nature") => (await g.createUser({ telegramId: ++tg, name: "u", element: el }, T0)).userId;
 const give = async (db, u, species, o = {}) => { const id = crypto.randomUUID(); await db.prepare("INSERT INTO monsters (id,owner_id,species_id,level,stage,stars,friendship,gene_vigor,gene_might,gene_guard,gene_swift,satiety_ts,origin,created_at,collect_ts,hue,shiny,personality) VALUES (?,?,?,?,?,?,?,15,15,15,15,?, 'test',?,?,?,?,?)")
   .bind(id, u, species, o.level ?? 20, o.stage ?? 2, o.stars ?? 0, o.friendship ?? 100, T0, T0, T0, o.hue ?? 0, o.shiny ?? 0, o.personality ?? "playful").run(); return id; };
