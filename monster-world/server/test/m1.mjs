@@ -9,8 +9,8 @@ const hm = async (key, msg) => { const kk = await crypto.subtle.importKey("raw",
 const signed = async (bot, authDate, user) => { const p = new URLSearchParams({ auth_date: String(authDate), query_id: "Q", user: JSON.stringify(user) }); const dcs = [...p.entries()].map(([a, b]) => `${a}=${b}`).sort().join("\n"); p.set("hash", hex(await hm(await hm(enc.encode("WebAppData"), bot), dcs))); return p.toString(); };
 const now = () => Math.floor(Date.now() / 1000);
 
-await test("seed.sql on a fresh DB: 40 species (30 base + 10 hybrids), 5 egg types with odds = 100%, 8 crops, building levels, schema loads cleanly", async () => { const env = mkEnv(), q = async s => (await env.DB.prepare(s).first()).c;
-  assert.equal(await q("SELECT COUNT(*) c FROM species"), 40); assert.equal(await q("SELECT COUNT(*) c FROM species WHERE is_hybrid = 1"), 10); assert.equal(await q("SELECT COUNT(*) c FROM egg_types"), 5); assert.equal(await q("SELECT COUNT(*) c FROM crops"), 8); assert.equal(await q("SELECT COUNT(*) c FROM building_levels"), 78);
+await test("seed.sql on a fresh DB: 72 species (50 base + 22 hybrids), 5 egg types with odds = 100%, 8 crops, building levels, schema loads cleanly", async () => { const env = mkEnv(), q = async s => (await env.DB.prepare(s).first()).c;
+  assert.equal(await q("SELECT COUNT(*) c FROM species"), 72); assert.equal(await q("SELECT COUNT(*) c FROM species WHERE is_hybrid = 1"), 22); assert.equal(await q("SELECT COUNT(*) c FROM egg_types"), 5); assert.equal(await q("SELECT COUNT(*) c FROM crops"), 8); assert.equal(await q("SELECT COUNT(*) c FROM building_levels"), 78);
   const sums = (await env.DB.prepare("SELECT egg_type, SUM(chance_bp) s FROM egg_odds GROUP BY egg_type").all()).results; assert.equal(sums.length, 4); for (const r of sums) assert.equal(r.s, 10000, r.egg_type); });
 
 await test("auth: correctly signed initData accepted; stale, wrong-bot, tampered, and missing-hash rejected; dev login off", async () => { const env = mkEnv();
