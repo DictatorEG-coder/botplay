@@ -39,7 +39,7 @@
     m.roughness = roughness;
     return m;
   }
-  function makeCreature(species, elementOverride, x = .25, z = -.55, facing = 0, stage = 1) {
+  function makeCreature(species, elementOverride, x = .25, z = -.55, facing = 0, stage = 1, appearance = {}) {
     const B = BABYLON, id=String(species||"").toLowerCase();
     const speciesData = window.MW?.getData?.()?.species?.[species];
     const element = elementOverride || speciesData?.el || "Fire";
@@ -54,7 +54,20 @@
     const darkMat=material("creature accents",colors[2],.6),hornMat=material("creature horns",colors[3],.4);
     const eyeMat=material("creature eyes","#fff9e8",.25),pupilMat=material("creature pupils","#211b27",.25);
     const wingMat=material("creature wings",colors[2],.7),glowMat=material("creature glow",colors[1],.3);
+    const hue=Math.max(-30,Math.min(30,Number(appearance.hue)||0)),shiny=!!Number(appearance.shiny);
+    if(hue!==0){
+      const tint=hue>0?new B.Color3(.18,.78,1):new B.Color3(1,.28,.42),mix=Math.abs(hue)/30*.32;
+      for(const mat of [bodyMat,bellyMat,darkMat,hornMat,wingMat,glowMat])mat.diffuseColor=B.Color3.Lerp(mat.diffuseColor,tint,mix);
+    }
+    if(shiny){
+      bodyMat.specularColor=new B.Color3(.8,.8,.8);bodyMat.emissiveColor=bodyMat.diffuseColor.scale(.18);
+      glowMat.emissiveColor=glowMat.diffuseColor.scale(.55);
+    }
     const root=new B.TransformNode("creature root",scene);
+    if(shiny){
+      const aura=B.MeshBuilder.CreateTorus("rare skin shimmer",{diameter:2.55,thickness:.035,tessellation:quality==="low"?12:24},scene);
+      aura.position.y=.12;aura.rotation.x=Math.PI/2;aura.material=glowMat;aura.parent=root;
+    }
     root.position.set(x,0,z);root.rotation.y=facing;
     root.scaling.setAll(stage>=3?1.12:stage===2?1:.9);
     const sphere=(name,diameter,pos,scale,mat,parent=root)=>{
@@ -361,7 +374,7 @@
     }
     const monster=(window.MW?.getState?.()?.monsters||[])[0];
     const species=monster?.species_id||"starter-ember";
-    creatureParts=makeCreature(species,monster?.el, .25,-.55,0,monster?.stage||1); rig=creatureParts;
+    creatureParts=makeCreature(species,monster?.el, .25,-.55,0,monster?.stage||1,monster||{}); rig=creatureParts;rig.hue=Number(monster?.hue||0);rig.shiny=Number(monster?.shiny||0);
     if(shadows){[island,turf,path,...shadowCasters].forEach(mesh=>{shadows.addShadowCaster(mesh);mesh.receiveShadows=true;});}
     const clouds=[];
     if(!low) for(let i=0;i<3;i++){
@@ -441,12 +454,12 @@
     const species=first?.species_id;
     label.textContent=first ? (window.MW.getData()?.species?.[species]?.en||species)+" · Lv "+first.level+" · "+monsters.length+" monsters" : "Your island is waiting for its first creature";
     const stage=first?.stage||1;
-    if(first&&rig&&(species!==currentSpecies||stage!==currentStage)){
+    if(first&&rig&&(species!==currentSpecies||stage!==currentStage||Number(first.hue||0)!==Number(rig.hue||0)||Number(first.shiny||0)!==Number(rig.shiny||0))){
       const oldRig=rig, evolved=stage>currentStage;
       oldRig.root?.dispose(false,true);
       oldRig.shadow?.dispose();
-      rig=makeCreature(species,first.el,.25,-.55,0,stage);
-      creatureParts=rig;currentSpecies=species;currentStage=stage;
+      rig=makeCreature(species,first.el,.25,-.55,0,stage,first);
+      creatureParts=rig;currentSpecies=species;currentStage=stage;rig.hue=Number(first.hue||0);rig.shiny=Number(first.shiny||0);
       if(evolved)beginEvolutionReveal(rig);
     }
   }
