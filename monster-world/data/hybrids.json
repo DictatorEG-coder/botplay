@@ -454,8 +454,8 @@
       ],
       "form": "drake",
       "parents": [
-        "chronodrake",
-        "astralion"
+        "halovern",
+        "sigilcat"
       ],
       "is_hybrid": true,
       "fav": "Rare",
@@ -500,7 +500,7 @@
       ],
       "form": "deer",
       "parents": [
-        "stormwyrd",
+        "coilkit",
         "bloomara"
       ],
       "is_hybrid": true,
@@ -624,8 +624,8 @@
       "chance_bp": 1000
     },
     {
-      "parent_a": "chronodrake",
-      "parent_b": "astralion",
+      "parent_a": "halovern",
+      "parent_b": "sigilcat",
       "result": "starwyrm",
       "chance_bp": 800
     },
@@ -636,7 +636,7 @@
       "chance_bp": 800
     },
     {
-      "parent_a": "stormwyrd",
+      "parent_a": "coilkit",
       "parent_b": "bloomara",
       "result": "thunderhart",
       "chance_bp": 1200
