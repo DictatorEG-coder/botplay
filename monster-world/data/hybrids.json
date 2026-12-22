@@ -1,287 +1,635 @@
 {
- "_note": "DRAFT v0.1. 10 hybrid species (planned after the 30 base monsters). Stats = average of parents. Arabic names and abilities still to design.",
- "hybrids": [
-  {
-   "id": "cinderbloom",
-   "en": "Cinderbloom",
-   "ar": null,
-   "el": "Fire",
-   "el2": "Nature",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    68,
-    12,
-    10,
-    12
-   ],
-   "parents": [
-    "emberpup",
-    "sproutle"
-   ],
-   "is_hybrid": true,
-   "fav": "Spicy",
-   "dis": "Fungus"
-  },
-  {
-   "id": "rimeshell",
-   "en": "Rimeshell",
-   "ar": null,
-   "el": "Water",
-   "el2": "Ice",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    79,
-    10,
-    13,
-    10
-   ],
-   "parents": [
-    "bubbleback",
-    "frostnib"
-   ],
-   "is_hybrid": true,
-   "fav": "Fruit",
-   "dis": "Spicy"
-  },
-  {
-   "id": "dynamoss",
-   "en": "Dynamoss",
-   "ar": null,
-   "el": "Earth",
-   "el2": "Electric",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    79,
-    10,
-    13,
-    10
-   ],
-   "parents": [
-    "pebbleroo",
-    "sparkit"
-   ],
-   "is_hybrid": true,
-   "fav": "Root",
-   "dis": "Fruit"
-  },
-  {
-   "id": "stormwisp",
-   "en": "Stormwisp",
-   "ar": null,
-   "el": "Electric",
-   "el2": "Air",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    62,
-    12,
-    9,
-    16
-   ],
-   "parents": [
-    "sparkit",
-    "zephyrling"
-   ],
-   "is_hybrid": true,
-   "fav": "Grain",
-   "dis": "Fungus"
-  },
-  {
-   "id": "twilightmoth",
-   "en": "Twilightmoth",
-   "ar": null,
-   "el": "Shadow",
-   "el2": "Light",
-   "r": "Epic",
-   "role": "hybrid",
-   "s": [
-    72,
-    10,
-    11,
-    12
-   ],
-   "parents": [
-    "gloomoth",
-    "lumifin"
-   ],
-   "is_hybrid": true,
-   "fav": "Fungus",
-   "dis": "Fruit"
-  },
-  {
-   "id": "glyphbloom",
-   "en": "Glyphbloom",
-   "ar": null,
-   "el": "Arcane",
-   "el2": "Nature",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    72,
-    9,
-    12,
-    11
-   ],
-   "parents": [
-    "runeling",
-    "sproutle"
-   ],
-   "is_hybrid": true,
-   "fav": "Rare",
-   "dis": "Fungus"
-  },
-  {
-   "id": "steamling",
-   "en": "Steamling",
-   "ar": null,
-   "el": "Water",
-   "el2": "Fire",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    75,
-    12,
-    12,
-    10
-   ],
-   "parents": [
-    "bubbleback",
-    "emberpup"
-   ],
-   "is_hybrid": true,
-   "fav": "Fruit",
-   "dis": "Spicy"
-  },
-  {
-   "id": "sandsprite",
-   "en": "Sandsprite",
-   "ar": null,
-   "el": "Earth",
-   "el2": "Air",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    72,
-    10,
-    12,
-    12
-   ],
-   "parents": [
-    "pebbleroo",
-    "zephyrling"
-   ],
-   "is_hybrid": true,
-   "fav": "Root",
-   "dis": "Fungus"
-  },
-  {
-   "id": "hailwing",
-   "en": "Hailwing",
-   "ar": null,
-   "el": "Ice",
-   "el2": "Air",
-   "r": "Rare",
-   "role": "hybrid",
-   "s": [
-    62,
-    12,
-    9,
-    16
-   ],
-   "parents": [
-    "frostnib",
-    "zephyrling"
-   ],
-   "is_hybrid": true,
-   "fav": "Fruit",
-   "dis": "Fungus"
-  },
-  {
-   "id": "hexmoth",
-   "en": "Hexmoth",
-   "ar": null,
-   "el": "Shadow",
-   "el2": "Arcane",
-   "r": "Epic",
-   "role": "hybrid",
-   "s": [
-    69,
-    10,
-    10,
-    12
-   ],
-   "parents": [
-    "gloomoth",
-    "runeling"
-   ],
-   "is_hybrid": true,
-   "fav": "Fungus",
-   "dis": "Grain"
-  }
- ],
- "recipes": [
-  {
-   "parent_a": "emberpup",
-   "parent_b": "sproutle",
-   "result": "cinderbloom",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "bubbleback",
-   "parent_b": "frostnib",
-   "result": "rimeshell",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "pebbleroo",
-   "parent_b": "sparkit",
-   "result": "dynamoss",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "sparkit",
-   "parent_b": "zephyrling",
-   "result": "stormwisp",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "gloomoth",
-   "parent_b": "lumifin",
-   "result": "twilightmoth",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "runeling",
-   "parent_b": "sproutle",
-   "result": "glyphbloom",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "bubbleback",
-   "parent_b": "emberpup",
-   "result": "steamling",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "pebbleroo",
-   "parent_b": "zephyrling",
-   "result": "sandsprite",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "frostnib",
-   "parent_b": "zephyrling",
-   "result": "hailwing",
-   "chance_bp": 1500
-  },
-  {
-   "parent_a": "gloomoth",
-   "parent_b": "runeling",
-   "result": "hexmoth",
-   "chance_bp": 1500
-  }
- ]
+  "_note": "22 original hybrid species total. Each published recipe is a fixed deterministic chance; pair tables reserve a further small chance for higher-rarity mutations.",
+  "hybrids": [
+    {
+      "id": "cinderbloom",
+      "en": "Cinderbloom",
+      "ar": null,
+      "el": "Fire",
+      "el2": "Nature",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        68,
+        12,
+        10,
+        12
+      ],
+      "parents": [
+        "emberpup",
+        "sproutle"
+      ],
+      "is_hybrid": true,
+      "fav": "Spicy",
+      "dis": "Fungus"
+    },
+    {
+      "id": "rimeshell",
+      "en": "Rimeshell",
+      "ar": null,
+      "el": "Water",
+      "el2": "Ice",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        79,
+        10,
+        13,
+        10
+      ],
+      "parents": [
+        "bubbleback",
+        "frostnib"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Spicy"
+    },
+    {
+      "id": "dynamoss",
+      "en": "Dynamoss",
+      "ar": null,
+      "el": "Earth",
+      "el2": "Electric",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        79,
+        10,
+        13,
+        10
+      ],
+      "parents": [
+        "pebbleroo",
+        "sparkit"
+      ],
+      "is_hybrid": true,
+      "fav": "Root",
+      "dis": "Fruit"
+    },
+    {
+      "id": "stormwisp",
+      "en": "Stormwisp",
+      "ar": null,
+      "el": "Electric",
+      "el2": "Air",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        62,
+        12,
+        9,
+        16
+      ],
+      "parents": [
+        "sparkit",
+        "zephyrling"
+      ],
+      "is_hybrid": true,
+      "fav": "Grain",
+      "dis": "Fungus"
+    },
+    {
+      "id": "twilightmoth",
+      "en": "Twilightmoth",
+      "ar": null,
+      "el": "Shadow",
+      "el2": "Light",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        72,
+        10,
+        11,
+        12
+      ],
+      "parents": [
+        "gloomoth",
+        "lumifin"
+      ],
+      "is_hybrid": true,
+      "fav": "Fungus",
+      "dis": "Fruit"
+    },
+    {
+      "id": "glyphbloom",
+      "en": "Glyphbloom",
+      "ar": null,
+      "el": "Arcane",
+      "el2": "Nature",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        72,
+        9,
+        12,
+        11
+      ],
+      "parents": [
+        "runeling",
+        "sproutle"
+      ],
+      "is_hybrid": true,
+      "fav": "Rare",
+      "dis": "Fungus"
+    },
+    {
+      "id": "steamling",
+      "en": "Steamling",
+      "ar": null,
+      "el": "Water",
+      "el2": "Fire",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        75,
+        12,
+        12,
+        10
+      ],
+      "parents": [
+        "bubbleback",
+        "emberpup"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Spicy"
+    },
+    {
+      "id": "sandsprite",
+      "en": "Sandsprite",
+      "ar": null,
+      "el": "Earth",
+      "el2": "Air",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        72,
+        10,
+        12,
+        12
+      ],
+      "parents": [
+        "pebbleroo",
+        "zephyrling"
+      ],
+      "is_hybrid": true,
+      "fav": "Root",
+      "dis": "Fungus"
+    },
+    {
+      "id": "hailwing",
+      "en": "Hailwing",
+      "ar": null,
+      "el": "Ice",
+      "el2": "Air",
+      "r": "Rare",
+      "role": "hybrid",
+      "s": [
+        62,
+        12,
+        9,
+        16
+      ],
+      "parents": [
+        "frostnib",
+        "zephyrling"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Fungus"
+    },
+    {
+      "id": "hexmoth",
+      "en": "Hexmoth",
+      "ar": null,
+      "el": "Shadow",
+      "el2": "Arcane",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        69,
+        10,
+        10,
+        12
+      ],
+      "parents": [
+        "gloomoth",
+        "runeling"
+      ],
+      "is_hybrid": true,
+      "fav": "Fungus",
+      "dis": "Grain"
+    },
+    {
+      "id": "emberglide",
+      "en": "Emberglide",
+      "ar": "جناح الجمر",
+      "el": "Fire",
+      "el2": "Air",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        70,
+        17,
+        10,
+        17
+      ],
+      "form": "bird",
+      "parents": [
+        "flarekit",
+        "skydart"
+      ],
+      "is_hybrid": true,
+      "fav": "Spicy",
+      "dis": "Fungus"
+    },
+    {
+      "id": "frostbloom",
+      "en": "Frostbloom",
+      "ar": "زهرة الصقيع",
+      "el": "Ice",
+      "el2": "Nature",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        82,
+        13,
+        15,
+        12
+      ],
+      "form": "plant",
+      "parents": [
+        "snowhare",
+        "rootling"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Fungus"
+    },
+    {
+      "id": "voidspark",
+      "en": "Voidspark",
+      "ar": "شرارة العدم",
+      "el": "Shadow",
+      "el2": "Electric",
+      "r": "Legendary",
+      "role": "hybrid",
+      "s": [
+        76,
+        20,
+        12,
+        19
+      ],
+      "form": "spirit",
+      "parents": [
+        "nightbat",
+        "coilkit"
+      ],
+      "is_hybrid": true,
+      "fav": "Fungus",
+      "dis": "Root"
+    },
+    {
+      "id": "sunscale",
+      "en": "Sunscale",
+      "ar": "حرشفة الشمس",
+      "el": "Light",
+      "el2": "Fire",
+      "r": "Legendary",
+      "role": "hybrid",
+      "s": [
+        86,
+        20,
+        15,
+        14
+      ],
+      "form": "drake",
+      "parents": [
+        "sunmote",
+        "flarekit"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Fruit"
+    },
+    {
+      "id": "runeclaw",
+      "en": "Runeclaw",
+      "ar": "مخلب الرون",
+      "el": "Arcane",
+      "el2": "Earth",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        94,
+        15,
+        16,
+        11
+      ],
+      "form": "golem",
+      "parents": [
+        "runefox",
+        "granox"
+      ],
+      "is_hybrid": true,
+      "fav": "Rare",
+      "dis": "Fruit"
+    },
+    {
+      "id": "tidestag",
+      "en": "Tidestag",
+      "ar": "أيل المد",
+      "el": "Water",
+      "el2": "Nature",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        82,
+        14,
+        14,
+        13
+      ],
+      "form": "aquatic",
+      "parents": [
+        "tidepup",
+        "bloomara"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Fungus"
+    },
+    {
+      "id": "stormram",
+      "en": "Stormram",
+      "ar": "كبش الرعد",
+      "el": "Air",
+      "el2": "Electric",
+      "r": "Legendary",
+      "role": "hybrid",
+      "s": [
+        100,
+        19,
+        17,
+        16
+      ],
+      "form": "deer",
+      "parents": [
+        "cloudram",
+        "coilkit"
+      ],
+      "is_hybrid": true,
+      "fav": "Grain",
+      "dis": "Root"
+    },
+    {
+      "id": "ashmoth",
+      "en": "Ashmoth",
+      "ar": "عثة الرماد",
+      "el": "Fire",
+      "el2": "Shadow",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        72,
+        18,
+        10,
+        14
+      ],
+      "form": "moth",
+      "parents": [
+        "magmawisp",
+        "nightbat"
+      ],
+      "is_hybrid": true,
+      "fav": "Spicy",
+      "dis": "Fruit"
+    },
+    {
+      "id": "glacierox",
+      "en": "Glacierox",
+      "ar": "ثور الجليد",
+      "el": "Ice",
+      "el2": "Earth",
+      "r": "Legendary",
+      "role": "hybrid",
+      "s": [
+        126,
+        17,
+        23,
+        8
+      ],
+      "form": "golem",
+      "parents": [
+        "glacierhorn",
+        "granox"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Fruit"
+    },
+    {
+      "id": "starwyrm",
+      "en": "Starwyrm",
+      "ar": "تنين النجوم",
+      "el": "Arcane",
+      "el2": "Light",
+      "r": "Mythic",
+      "role": "hybrid",
+      "s": [
+        96,
+        24,
+        17,
+        17
+      ],
+      "form": "drake",
+      "parents": [
+        "chronodrake",
+        "astralion"
+      ],
+      "is_hybrid": true,
+      "fav": "Rare",
+      "dis": "Fungus"
+    },
+    {
+      "id": "abyssbloom",
+      "en": "Abyssbloom",
+      "ar": "زهرة الهاوية",
+      "el": "Water",
+      "el2": "Shadow",
+      "r": "Mythic",
+      "role": "hybrid",
+      "s": [
+        88,
+        21,
+        17,
+        14
+      ],
+      "form": "plant",
+      "parents": [
+        "abyssalisk",
+        "voidfang"
+      ],
+      "is_hybrid": true,
+      "fav": "Fruit",
+      "dis": "Fruit"
+    },
+    {
+      "id": "thunderhart",
+      "en": "Thunderhart",
+      "ar": "أيل الصاعقة",
+      "el": "Electric",
+      "el2": "Nature",
+      "r": "Epic",
+      "role": "hybrid",
+      "s": [
+        82,
+        17,
+        13,
+        18
+      ],
+      "form": "deer",
+      "parents": [
+        "stormwyrd",
+        "bloomara"
+      ],
+      "is_hybrid": true,
+      "fav": "Rare",
+      "dis": "Fungus"
+    }
+  ],
+  "recipes": [
+    {
+      "parent_a": "emberpup",
+      "parent_b": "sproutle",
+      "result": "cinderbloom",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "bubbleback",
+      "parent_b": "frostnib",
+      "result": "rimeshell",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "pebbleroo",
+      "parent_b": "sparkit",
+      "result": "dynamoss",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "sparkit",
+      "parent_b": "zephyrling",
+      "result": "stormwisp",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "gloomoth",
+      "parent_b": "lumifin",
+      "result": "twilightmoth",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "runeling",
+      "parent_b": "sproutle",
+      "result": "glyphbloom",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "bubbleback",
+      "parent_b": "emberpup",
+      "result": "steamling",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "pebbleroo",
+      "parent_b": "zephyrling",
+      "result": "sandsprite",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "frostnib",
+      "parent_b": "zephyrling",
+      "result": "hailwing",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "gloomoth",
+      "parent_b": "runeling",
+      "result": "hexmoth",
+      "chance_bp": 1500
+    },
+    {
+      "parent_a": "flarekit",
+      "parent_b": "skydart",
+      "result": "emberglide",
+      "chance_bp": 1200
+    },
+    {
+      "parent_a": "snowhare",
+      "parent_b": "rootling",
+      "result": "frostbloom",
+      "chance_bp": 1200
+    },
+    {
+      "parent_a": "nightbat",
+      "parent_b": "coilkit",
+      "result": "voidspark",
+      "chance_bp": 1000
+    },
+    {
+      "parent_a": "sunmote",
+      "parent_b": "flarekit",
+      "result": "sunscale",
+      "chance_bp": 1000
+    },
+    {
+      "parent_a": "runefox",
+      "parent_b": "granox",
+      "result": "runeclaw",
+      "chance_bp": 1200
+    },
+    {
+      "parent_a": "tidepup",
+      "parent_b": "bloomara",
+      "result": "tidestag",
+      "chance_bp": 1200
+    },
+    {
+      "parent_a": "cloudram",
+      "parent_b": "coilkit",
+      "result": "stormram",
+      "chance_bp": 1000
+    },
+    {
+      "parent_a": "magmawisp",
+      "parent_b": "nightbat",
+      "result": "ashmoth",
+      "chance_bp": 1200
+    },
+    {
+      "parent_a": "glacierhorn",
+      "parent_b": "granox",
+      "result": "glacierox",
+      "chance_bp": 1000
+    },
+    {
+      "parent_a": "chronodrake",
+      "parent_b": "astralion",
+      "result": "starwyrm",
+      "chance_bp": 800
+    },
+    {
+      "parent_a": "abyssalisk",
+      "parent_b": "voidfang",
+      "result": "abyssbloom",
+      "chance_bp": 800
+    },
+    {
+      "parent_a": "stormwyrd",
+      "parent_b": "bloomara",
+      "result": "thunderhart",
+      "chance_bp": 1200
+    }
+  ]
 }
