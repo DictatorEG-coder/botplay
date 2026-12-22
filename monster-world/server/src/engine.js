@@ -57,7 +57,7 @@ export const FOOD_GAIN = { fav: 10, neutral: 5, dis: 2.5 };
 // ── battle (1 active unit per side; team of up to 3, auto-switch on faint) ──
 export function makeUnit(sp, m, abilities) {
   const s = stats(sp, m);
-  return { id: m.id, sp: sp.id, el: sp.el, name: sp.en, level: m.level, hp: s.hp, maxhp: s.hp, atk: Math.floor(s.atk * (m.personality === "brave" ? 1.1 : 1)), def: Math.floor(s.def * (m.personality === "sturdy" ? 1.1 : 1)), spd: s.spd,
+  return { id: m.id, sp: sp.id, el: sp.el, name: sp.en, level: m.level, stage: m.stage, hue: m.hue || 0, shiny: m.shiny || 0, hp: s.hp, maxhp: s.hp, atk: Math.floor(s.atk * (m.personality === "brave" ? 1.1 : 1)), def: Math.floor(s.def * (m.personality === "sturdy" ? 1.1 : 1)), spd: s.spd,
     abil: sp.ab.map(n => abilities.find(a => a.en === n)).filter(Boolean), cd: {}, burn: 0 };
 }
 export function newBattle(seed, player, enemy) { return { seed, turn: 0, player, enemy, pi: 0, ei: 0, over: false, winner: null, log: [] }; }
