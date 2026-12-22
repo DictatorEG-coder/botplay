@@ -1,0 +1,11 @@
+name = "botplay-3d-preview"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../client"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Deliberately no D1 binding: this preview serves only the static visual sandbox.
+# Do not connect it to production player data.
