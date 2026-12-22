@@ -65,3 +65,4 @@ Updated: 2026-12-20
 - Updated the static D1 seed catalog and its regression assertions to include all 72 species. Added automated tests for roster size, archetypes, complete evolution paths, hybrid recipe odds, and parent-order symmetry.
 - Added `monster-world/docs/bestiary-breeding-progression.md` with rarity, strength, breeding, evolution, visual and progressive-download rules.
 - All work remains on `feature/monster-world-3d-foundation`. No production Worker deployment, D1 migration, or main-branch merge has been performed.
+- Added inherited cosmetic skins: the existing breeding hue and shiny traits now flow into player state and alter 3D material tint, reflective/emissive finish and aura; the collection shows those traits. No separate paid skin currency or service was introduced.
