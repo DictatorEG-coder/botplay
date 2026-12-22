@@ -233,8 +233,8 @@
       pillar.position.set(x,.7,z);pillar.material=crystalMat;
       if(!low){const glow=new B.PointLight("arena beacon light "+i,new B.Vector3(x,1.1,z),scene);glow.diffuse=new B.Color3(.25,.65,.9);glow.intensity=.35;glow.range=4;}
     }
-    const playerRig=makeCreature(player.species_id||"emberpup",player.el||player.element||"Fire",-2.15,0,-Math.PI/2,player.stage||1);
-    const enemyRig=makeCreature(enemy.species_id||"bubbleback",enemy.el||enemy.element||"Water",2.15,0,Math.PI/2,enemy.stage||1);
+    const playerRig=makeCreature(player.sp||player.species_id||"emberpup",player.el||player.element||"Fire",-2.15,0,-Math.PI/2,player.stage||1,player);
+    const enemyRig=makeCreature(enemy.sp||enemy.species_id||"bubbleback",enemy.el||enemy.element||"Water",2.15,0,Math.PI/2,enemy.stage||1,enemy);
     const hud=document.createElement("div");hud.className="mw-battle-status";hud.dataset.mwBattleStatus="1";root.appendChild(hud);
     const updateHud=()=>{
       const state=window.MW?.getBattle?.(),p=state?.player?.[state?.active?.player||0],e=state?.enemy?.[state?.active?.enemy||0];
