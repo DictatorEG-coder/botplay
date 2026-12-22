@@ -22,7 +22,7 @@
     const cards=owned.map(m=>{
       const opts=(data().evolutions||[]).filter(e=>e.species===m.species_id&&e.stage===m.stage+1);
       const sp=data().species[m.species_id]||{};
-      return '<section class="card"><div class="row"><b>'+esc(name(m.species_id))+'</b><span class="rar '+esc(sp.r||"Common")+'">'+esc(sp.r||"Common")+'</span></div><div class="small">Lv '+m.level+' · Stage '+m.stage+' · '+esc(sp.el||"")+' · ⭐ '+(m.stars||0)+'</div><div class="small">Friendship '+m.friendship+' · '+esc(m.state)+'</div>'+
+      return '<section class="card"><div class="row"><b>'+esc(name(m.species_id))+'</b><span class="rar '+esc(sp.r||"Common")+'">'+esc(sp.r||"Common")+'</span></div><div class="small">Lv '+m.level+' · Stage '+m.stage+' · '+esc(sp.el||"")+' · ⭐ '+(m.stars||0)+(m.shiny?' · ✨ Shiny':'')+(m.hue?' · Skin '+(m.hue>0?'+':'')+m.hue:'')+'</div><div class="small">Friendship '+m.friendship+' · '+esc(m.state)+'</div>'+
         opts.map(e=>btn("evolve","Evolve → "+esc(e.en)+" · Lv "+e.level_req,'data-id="'+m.id+'" data-path="'+e.path+'" '+(m.level<e.level_req?'disabled':''))).join(" ")+
         (m.stage>=3?btn("ascend","Ascend ⭐",'data-id="'+m.id+'"'):"")+'</section>';
     }).join("");
