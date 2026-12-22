@@ -45,3 +45,10 @@ Updated: 2026-12-20
 ### Blender export smoke test
 - Added a CI job step to install Blender on the GitHub runner, generate the original starter GLB in temporary storage, and validate its GLB header, skinned meshes and four expected animation names. No binary is deployed or committed by this test.
 - Removed reliance on the legacy Action.fcurves API and reset pose rotations after each authored clip. The export smoke test was still running at the time of this update; inspect the workflow result before treating export as verified. Browser import, visual review and mobile profiling remain outstanding.
+
+## 3D preview and asset validation update (2026-12-22)
+- Added `monster-world/client/preview.html`, a standalone visual sandbox that loads the same `scene3d.js` island/creature renderer with mock-only state. It lets a reviewer switch between ember drake, bird, aquatic, moth, deer, and golem silhouettes and test evolution stages without touching player accounts or game progression.
+- Added `monster-world/server/wrangler.preview.toml` for an isolated `botplay-3d-preview` Worker. It serves static assets only and deliberately has no D1 binding, so the visual sandbox cannot read or mutate production player data.
+- Added `.github/workflows/monster-world-preview.yml` to deploy the preview Worker on feature-branch asset changes, using repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The preview is not the production bot URL.
+- Investigated the latest Blender smoke-test failure: Blender 5.0.1's glTF exporter failed because its Python environment could not import NumPy. Updated the CI installation step to include `python3-numpy`; rerun is required to confirm the exporter and GLB validator pass.
+- Preview deployment and visual testing inside Telegram are pending workflow completion and manual opening. No production Worker, BotFather Mini App URL, or D1 data has been changed.
