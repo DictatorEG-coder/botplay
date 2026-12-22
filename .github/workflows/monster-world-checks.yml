@@ -28,6 +28,13 @@ jobs:
         run: |
           blender --background --python-exit-code 1 --python monster-world/tools/generate_starter_creature.py -- --output "$RUNNER_TEMP/starter-creature.glb"
           python monster-world/tools/check_creature_glb.py "$RUNNER_TEMP/starter-creature.glb"
+      - name: Preserve generated GLB for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: monster-world-starter-creature-glb
+          path: ${{ runner.temp }}/starter-creature.glb
+          if-no-files-found: error
+          retention-days: 7
       - name: Check Blender asset generator syntax
         run: python -m py_compile monster-world/tools/generate_starter_creature.py
       - name: Check client JavaScript syntax
