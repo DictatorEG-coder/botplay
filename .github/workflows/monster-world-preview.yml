@@ -1,13 +1,5 @@
 name: MONSTER WORLD 3D preview
 on:
-  push:
-    branches:
-      - feature/monster-world-3d-foundation
-    paths:
-      - "monster-world/client/**"
-      - "monster-world/server/src/**"
-      - "monster-world/server/wrangler.preview.toml"
-      - ".github/workflows/monster-world-preview.yml"
   workflow_dispatch:
 jobs:
   deploy-preview:
