@@ -54,3 +54,14 @@ Updated: 2026-12-20
 - Preview deployment and visual testing inside Telegram are pending workflow completion and manual opening. No production Worker, BotFather Mini App URL, or D1 data has been changed.
 
 - Blender GLB smoke test was subsequently confirmed successful on GitHub Actions run 51150482852: Blender 5.0.1 generated the starter GLB, the GLB validator passed, and the server/client syntax checks passed. Added a 7-day Actions artifact upload for future visual review of the generated GLB. The GLB remains a CI artifact only; it is not yet committed to the client asset manifest or served to players.
+
+## Expanded bestiary and breeding update (2026-12-22)
+- Expanded the original roster from 30 base species + 10 hybrids to **50 base species + 22 hybrids (72 total)** across all 10 elements.
+- Added 20 new base monsters spanning Common through Mythic rarity, with varied roles, stat budgets, food affinities, habitats and original creature forms.
+- Added 12 new hybrid species and public pair recipes. Existing 15% hybrid recipes remain unchanged; new recipes use 8–12% fixed chances according to tier. Pair-order normalization now ensures the same probability table regardless of parent order.
+- Added stage-2 and stage-3 evolution entries for every base and hybrid species (145 evolution entries total including existing branch paths). Mythic rarity remains exceptionally rare and Mythic parents remain non-breedable.
+- Added visual archetypes (drake, bird, aquatic, moth, deer, golem, feline, plant, spirit, serpent, bat) to runtime metadata and expanded the procedural 3D renderer with distinct anatomy details and motion profiles.
+- Added a Monster Codex to the Monsters tab: discovered species show their name; undiscovered species remain hidden, with rarity and collection progress displayed.
+- Updated the static D1 seed catalog and its regression assertions to include all 72 species. Added automated tests for roster size, archetypes, complete evolution paths, hybrid recipe odds, and parent-order symmetry.
+- Added `monster-world/docs/bestiary-breeding-progression.md` with rarity, strength, breeding, evolution, visual and progressive-download rules.
+- All work remains on `feature/monster-world-3d-foundation`. No production Worker deployment, D1 migration, or main-branch merge has been performed.
