@@ -55,7 +55,18 @@
     return '<section class="card"><b>Breeding Center</b><p class="small">Requires two adult monsters, a Breeding Center, gold and essence. The offspring is sealed until hatch.</p>'+
       '<select class="field" id="fx-a">'+eligible.map(m=>'<option value="'+m.id+'">'+esc(name(m.species_id))+' · Lv '+m.level+'</option>').join("")+'</select>'+
       '<select class="field" id="fx-b">'+eligible.slice(1).map(m=>'<option value="'+m.id+'">'+esc(name(m.species_id))+' · Lv '+m.level+'</option>').join("")+'</select>'+
+      '<div id="breed-odds" class="small" style="margin-top:10px">اختَر وحشين لعرض الاحتمالات.</div>'+
       btn("breed","Start breeding",eligible.length>=2?'':'disabled')+'</section>';
+  }
+  async function showBreedOdds(){
+    const box=$("#breed-odds"),a=$("#fx-a")?.value,b=$("#fx-b")?.value;
+    if(!box||!a||!b){if(box)box.innerHTML='<p class="small">اختَر وحشين بالغين لعرض فرص النتيجة.</p>';return}
+    if(a===b){box.innerHTML='<p class="small">لازم تختار وحشين مختلفين.</p>';return}
+    box.innerHTML='<p class="small">جاري حساب الاحتمالات…</p>';
+    try{
+      const result=await window.MW.api("breed/odds?a="+encodeURIComponent(a)+"&b="+encodeURIComponent(b));
+      box.innerHTML='<b>فرص النتيجة · Result odds</b>'+result.odds.sort((x,y)=>y.bp-x.bp).map(o=>'<div class="row" style="padding:4px 0"><span>'+esc(name(o.species))+'</span><b>'+((o.bp/100).toFixed(2))+'%</b></div>').join("");
+    }catch(err){box.textContent=err.error||"تعذر تحميل الاحتمالات"}
   }
   function train(){
     const eligible=(state().monsters||[]).filter(m=>m.state==="idle");
@@ -70,7 +81,9 @@
     nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
     main.innerHTML=({monsters,farm:()=>island?farm():"Loading…",build:()=>island?build():"Loading…",breed,train:()=>train()})[active]();
     document.dispatchEvent(new Event("mw:render"));
+    if(active==="breed")showBreedOdds();
   }
+  document.addEventListener("change",e=>{if(e.target.matches("#fx-a,#fx-b"))showBreedOdds()});
   document.addEventListener("click",async e=>{
     const tab=e.target.closest("nav [data-feature-tab]");
     if(tab){active=tab.dataset.featureTab;load();return}
