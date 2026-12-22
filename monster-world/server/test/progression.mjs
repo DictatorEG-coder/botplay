@@ -12,6 +12,8 @@ await test("expanded bestiary: 50 base species, 22 hybrids, form metadata and co
     assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 3), "missing stage 3: " + s.id);
   }
   for (const recipe of data.recipes) {
+    const parentA=data.species.find(s=>s.id===recipe.parent_a),parentB=data.species.find(s=>s.id===recipe.parent_b);
+    assert.ok(parentA&&parentB&&parentA.r!=="Mythic"&&parentB.r!=="Mythic","recipe parents must be breedable");
     const odds = p.breedTable(recipe.parent_a, recipe.parent_b);
     assert.equal(odds[recipe.result], recipe.chance_bp);
     assert.equal(Object.values(odds).reduce((a,b)=>a+b,0),10000);
