@@ -83,7 +83,8 @@
       "evo": [
         "Flarehound",
         "Infernowolf"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "cinderwyrm",
@@ -109,7 +110,8 @@
       "evo": [
         "Ashdrake",
         "Calderawyrm"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "pyrovane",
@@ -135,7 +137,8 @@
       "evo": [
         "Pyrovane Aflame",
         "Pyrovane Eternal"
-      ]
+      ],
+      "form": "bird"
     },
     {
       "id": "bubbleback",
@@ -161,7 +164,8 @@
       "evo": [
         "Bubbleshell",
         "Bubblebulwark"
-      ]
+      ],
+      "form": "aquatic"
     },
     {
       "id": "tidecaller",
@@ -187,7 +191,8 @@
       "evo": [
         "Tidesinger",
         "Tidemother"
-      ]
+      ],
+      "form": "aquatic"
     },
     {
       "id": "leviathorn",
@@ -213,7 +218,8 @@
       "evo": [
         "Leviathorn Deep",
         "Leviathorn Tyrant"
-      ]
+      ],
+      "form": "aquatic"
     },
     {
       "id": "pebbleroo",
@@ -239,7 +245,8 @@
       "evo": [
         "Boulderoo",
         "Mountaroo"
-      ]
+      ],
+      "form": "golem"
     },
     {
       "id": "mossgolem",
@@ -265,7 +272,8 @@
       "evo": [
         "Verdant Golem",
         "Elder Golem"
-      ]
+      ],
+      "form": "golem"
     },
     {
       "id": "terragnash",
@@ -291,7 +299,8 @@
       "evo": [
         "Terragnash Prime",
         "Terragnash Colossus"
-      ]
+      ],
+      "form": "golem"
     },
     {
       "id": "zephyrling",
@@ -317,7 +326,8 @@
       "evo": [
         "Zephyrwing",
         "Zephyrion"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "galeowl",
@@ -343,7 +353,8 @@
       "evo": [
         "Gale Warden",
         "Tempest Owl"
-      ]
+      ],
+      "form": "bird"
     },
     {
       "id": "stormtalon",
@@ -369,7 +380,8 @@
       "evo": [
         "Stormtalon Ace",
         "Stormtalon Sovereign"
-      ]
+      ],
+      "form": "bird"
     },
     {
       "id": "sparkit",
@@ -395,7 +407,8 @@
       "evo": [
         "Sparkfox",
         "Thunderfox"
-      ]
+      ],
+      "form": "feline"
     },
     {
       "id": "thundermane",
@@ -421,7 +434,8 @@
       "evo": [
         "Thunderlion",
         "Stormlion King"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "voltarch",
@@ -447,7 +461,8 @@
       "evo": [
         "Voltarch Storm",
         "Voltarch Zenith"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "frostnib",
@@ -473,7 +488,8 @@
       "evo": [
         "Frostbeak",
         "Glacierbeak"
-      ]
+      ],
+      "form": "bird"
     },
     {
       "id": "glaciursa",
@@ -499,7 +515,8 @@
       "evo": [
         "Glacial Bear",
         "Polar Titan"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "auroraith",
@@ -525,7 +542,8 @@
       "evo": [
         "Auroraith Spectre",
         "Auroraith Sovereign"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "sproutle",
@@ -551,7 +569,8 @@
       "evo": [
         "Sprouthorn",
         "Bloomstag"
-      ]
+      ],
+      "form": "deer"
     },
     {
       "id": "thornfawn",
@@ -577,7 +596,8 @@
       "evo": [
         "Thornstag",
         "Thornwood Monarch"
-      ]
+      ],
+      "form": "deer"
     },
     {
       "id": "sylvarch",
@@ -603,7 +623,8 @@
       "evo": [
         "Sylvarch Elder",
         "Sylvarch Ancient"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "gloomoth",
@@ -629,7 +650,8 @@
       "evo": [
         "Gloomwing",
         "Nightmoth"
-      ]
+      ],
+      "form": "moth"
     },
     {
       "id": "duskavel",
@@ -655,7 +677,8 @@
       "evo": [
         "Duskavel Stalker",
         "Duskavel Phantom"
-      ]
+      ],
+      "form": "feline"
     },
     {
       "id": "nyxalis",
@@ -681,7 +704,8 @@
       "evo": [
         "Nyxalis Veiled",
         "Nyxalis Eclipse"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "lumifin",
@@ -707,7 +731,8 @@
       "evo": [
         "Lumiray",
         "Lumiseraph"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "sunstag",
@@ -733,7 +758,8 @@
       "evo": [
         "Dawnstag / Duskstag",
         "Solar Monarch"
-      ]
+      ],
+      "form": "deer"
     },
     {
       "id": "halovern",
@@ -759,7 +785,8 @@
       "evo": [
         "Halovern Radiant",
         "Halovern Seraph"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "runeling",
@@ -785,7 +812,8 @@
       "evo": [
         "Runewisp",
         "Runemage"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "sigilcat",
@@ -811,7 +839,8 @@
       "evo": [
         "Sigilpanther",
         "Sigil Oracle"
-      ]
+      ],
+      "form": "feline"
     },
     {
       "id": "aeonyx",
@@ -837,7 +866,8 @@
       "evo": [
         "Aeonyx Timeless",
         "Aeonyx Eternal"
-      ]
+      ],
+      "form": "drake"
     },
     {
       "id": "flarekit",
