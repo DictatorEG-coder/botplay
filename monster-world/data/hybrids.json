@@ -21,7 +21,8 @@
       ],
       "is_hybrid": true,
       "fav": "Spicy",
-      "dis": "Fungus"
+      "dis": "Fungus",
+      "form": "plant"
     },
     {
       "id": "rimeshell",
@@ -43,7 +44,8 @@
       ],
       "is_hybrid": true,
       "fav": "Fruit",
-      "dis": "Spicy"
+      "dis": "Spicy",
+      "form": "aquatic"
     },
     {
       "id": "dynamoss",
@@ -65,7 +67,8 @@
       ],
       "is_hybrid": true,
       "fav": "Root",
-      "dis": "Fruit"
+      "dis": "Fruit",
+      "form": "golem"
     },
     {
       "id": "stormwisp",
@@ -87,7 +90,8 @@
       ],
       "is_hybrid": true,
       "fav": "Grain",
-      "dis": "Fungus"
+      "dis": "Fungus",
+      "form": "spirit"
     },
     {
       "id": "twilightmoth",
@@ -109,7 +113,8 @@
       ],
       "is_hybrid": true,
       "fav": "Fungus",
-      "dis": "Fruit"
+      "dis": "Fruit",
+      "form": "moth"
     },
     {
       "id": "glyphbloom",
@@ -131,7 +136,8 @@
       ],
       "is_hybrid": true,
       "fav": "Rare",
-      "dis": "Fungus"
+      "dis": "Fungus",
+      "form": "plant"
     },
     {
       "id": "steamling",
@@ -153,7 +159,8 @@
       ],
       "is_hybrid": true,
       "fav": "Fruit",
-      "dis": "Spicy"
+      "dis": "Spicy",
+      "form": "aquatic"
     },
     {
       "id": "sandsprite",
@@ -175,7 +182,8 @@
       ],
       "is_hybrid": true,
       "fav": "Root",
-      "dis": "Fungus"
+      "dis": "Fungus",
+      "form": "spirit"
     },
     {
       "id": "hailwing",
@@ -197,7 +205,8 @@
       ],
       "is_hybrid": true,
       "fav": "Fruit",
-      "dis": "Fungus"
+      "dis": "Fungus",
+      "form": "bird"
     },
     {
       "id": "hexmoth",
@@ -219,7 +228,8 @@
       ],
       "is_hybrid": true,
       "fav": "Fungus",
-      "dis": "Grain"
+      "dis": "Grain",
+      "form": "moth"
     },
     {
       "id": "emberglide",
