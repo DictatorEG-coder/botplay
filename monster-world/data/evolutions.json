@@ -1538,6 +1538,246 @@
       "condition": {
         "min_friendship": 50
       }
+    },
+    {
+      "species": "cinderbloom",
+      "stage": 2,
+      "path": "default",
+      "en": "Cinderbloom Ascendant",
+      "ar": "Cinderbloom المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "cinderbloom",
+      "stage": 3,
+      "path": "default",
+      "en": "Cinderbloom Eternal",
+      "ar": "Cinderbloom الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "rimeshell",
+      "stage": 2,
+      "path": "default",
+      "en": "Rimeshell Ascendant",
+      "ar": "Rimeshell المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "rimeshell",
+      "stage": 3,
+      "path": "default",
+      "en": "Rimeshell Eternal",
+      "ar": "Rimeshell الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "dynamoss",
+      "stage": 2,
+      "path": "default",
+      "en": "Dynamoss Ascendant",
+      "ar": "Dynamoss المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "dynamoss",
+      "stage": 3,
+      "path": "default",
+      "en": "Dynamoss Eternal",
+      "ar": "Dynamoss الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "stormwisp",
+      "stage": 2,
+      "path": "default",
+      "en": "Stormwisp Ascendant",
+      "ar": "Stormwisp المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "stormwisp",
+      "stage": 3,
+      "path": "default",
+      "en": "Stormwisp Eternal",
+      "ar": "Stormwisp الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "twilightmoth",
+      "stage": 2,
+      "path": "default",
+      "en": "Twilightmoth Ascendant",
+      "ar": "Twilightmoth المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 40,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "twilightmoth",
+      "stage": 3,
+      "path": "default",
+      "en": "Twilightmoth Eternal",
+      "ar": "Twilightmoth الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 100,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "glyphbloom",
+      "stage": 2,
+      "path": "default",
+      "en": "Glyphbloom Ascendant",
+      "ar": "Glyphbloom المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "glyphbloom",
+      "stage": 3,
+      "path": "default",
+      "en": "Glyphbloom Eternal",
+      "ar": "Glyphbloom الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "steamling",
+      "stage": 2,
+      "path": "default",
+      "en": "Steamling Ascendant",
+      "ar": "Steamling المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "steamling",
+      "stage": 3,
+      "path": "default",
+      "en": "Steamling Eternal",
+      "ar": "Steamling الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "sandsprite",
+      "stage": 2,
+      "path": "default",
+      "en": "Sandsprite Ascendant",
+      "ar": "Sandsprite المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "sandsprite",
+      "stage": 3,
+      "path": "default",
+      "en": "Sandsprite Eternal",
+      "ar": "Sandsprite الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "hailwing",
+      "stage": 2,
+      "path": "default",
+      "en": "Hailwing Ascendant",
+      "ar": "Hailwing المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 25,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "hailwing",
+      "stage": 3,
+      "path": "default",
+      "en": "Hailwing Eternal",
+      "ar": "Hailwing الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 63,
+      "condition": {
+        "min_friendship": 50
+      }
+    },
+    {
+      "species": "hexmoth",
+      "stage": 2,
+      "path": "default",
+      "en": "Hexmoth Ascendant",
+      "ar": "Hexmoth المتطور",
+      "level_req": 20,
+      "evo_mat_cost": 40,
+      "condition": {
+        "min_friendship": 20
+      }
+    },
+    {
+      "species": "hexmoth",
+      "stage": 3,
+      "path": "default",
+      "en": "Hexmoth Eternal",
+      "ar": "Hexmoth الأبدي",
+      "level_req": 40,
+      "evo_mat_cost": 100,
+      "condition": {
+        "min_friendship": 50
+      }
     }
   ]
 }
