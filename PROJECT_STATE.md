@@ -66,3 +66,4 @@ Updated: 2026-12-20
 - Added `monster-world/docs/bestiary-breeding-progression.md` with rarity, strength, breeding, evolution, visual and progressive-download rules.
 - All work remains on `feature/monster-world-3d-foundation`. No production Worker deployment, D1 migration, or main-branch merge has been performed.
 - Added inherited cosmetic skins: the existing breeding hue and shiny traits now flow into player state and alter 3D material tint, reflective/emissive finish and aura; the collection shows those traits. No separate paid skin currency or service was introduced.
+- Fixed 3D battle representation to use the actual combatant species IDs (rather than fallback starter models), and carry evolution stage, inherited hue and shiny traits into battle units and their 3D models. Added regression coverage.
