@@ -23,7 +23,7 @@ Stats are not rarity alone: role templates create tanks, strikers, healers, spee
 - Mythic parents cannot breed.
 - Breeding requires the Breeding Center, an available egg slot, gold and essence.
 - Results are rolled and sealed server-side when breeding starts; the player sees the species only after incubation and hatching.
-- Parent genes are blended with bounded variation and a small mutation chance. Personality and hue can inherit or mutate; shiny inheritance is possible.
+- Parent genes are blended with bounded variation and a small mutation chance. Personality and hue can inherit or mutate; shiny inheritance is possible. Inherited hue variants tint the creature's 3D materials, and shiny monsters receive a distinct reflective/emissive skin treatment and aura. The collection displays both traits.
 - Pair recipes are deterministic and public. Original recipes retain their published 15% hybrid chance. The expanded recipes use 8–12% depending on the hybrid tier.
 - When a next-rarity candidate exists, up to 2% of the remaining table is allocated to a matching-element rarity mutation. The rest is split between the parents (or returned to the same species for identical parents).
 - Every pair's table sums to exactly 10,000 basis points (100%). Reversing parent order produces the same odds.
