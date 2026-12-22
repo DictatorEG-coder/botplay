@@ -27,7 +27,7 @@ const res = async (g, u, t) => (await g.state(u, T0)).resources[t] ?? 0;
 
 await test("breeding table is published, sums to 100%, and matches the documented rules (hybrid 15%, upgrade 2%, rest split)", () => { const { p: _ } = {}; return fresh().then(({ p }) => {
   for (const a of data.species) for (const b of data.species) assert.equal(Object.values(p.breedTable(a.id, b.id)).reduce((x, y) => x + y, 0), 10000, a.id + b.id);
-  const t = p.breedTable("emberpup", "sproutle"); assert.deepEqual(t, { cinderbloom: 1500, thornfawn: 200, emberpup: 4150, sproutle: 4150 });
+  const t = p.breedTable("emberpup", "sproutle"); assert.deepEqual(t, { cinderbloom: 1500, flarekit: 100, thornfawn: 100, emberpup: 4150, sproutle: 4150 });
   assert.deepEqual(p.breedTable("emberpup", "emberpup"), { emberpup: 9800, cinderwyrm: 100, ...{} }.emberpup ? p.breedTable("emberpup", "emberpup") : {});
   assert.equal(p.breedTable("pebbleroo", "pebbleroo").pebbleroo >= 9700, true);
   const c = {}; for (let i = 0; i < 100000; i++) { const [s] = rollBp(t, rngFrom("b" + i)); c[s] = (c[s] || 0) + 1; } assert.ok(Math.abs(c.cinderbloom / 1000 - 15) < 0.7, "hybrid freq " + c.cinderbloom / 1000); }); });
