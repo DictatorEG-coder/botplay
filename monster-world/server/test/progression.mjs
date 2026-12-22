@@ -1,4 +1,4 @@
-import assert from "node:assert/strict"; import { fresh, T0, k, err, gold, setRes, runner, data } from "./util.mjs"; import { rngFrom, rollBp, levelCap, stats } from "../src/engine.js";
+import assert from "node:assert/strict"; import { fresh, T0, k, err, gold, setRes, runner, data } from "./util.mjs"; import { rngFrom, rollBp, levelCap, stats, makeUnit } from "../src/engine.js";
 const { test, done } = runner(); let tg = 1000;
 
 await test("expanded bestiary: 50 base species, 22 hybrids, form metadata and complete evolution paths", async () => {
@@ -11,6 +11,8 @@ await test("expanded bestiary: 50 base species, 22 hybrids, form metadata and co
     assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 2), "missing stage 2: " + s.id);
     assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 3), "missing stage 3: " + s.id);
   }
+  const battleUnit=makeUnit(data.species.find(s=>s.id==="chronodrake"),{id:"test",level:10,stage:3,hue:12,shiny:1,gene_vigor:15,gene_might:15,gene_guard:15,gene_swift:15},[]);
+  assert.deepEqual({sp:battleUnit.sp,stage:battleUnit.stage,hue:battleUnit.hue,shiny:battleUnit.shiny},{sp:"chronodrake",stage:3,hue:12,shiny:1});
   for (const recipe of data.recipes) {
     const parentA=data.species.find(s=>s.id===recipe.parent_a),parentB=data.species.find(s=>s.id===recipe.parent_b);
     assert.ok(parentA&&parentB&&parentA.r!=="Mythic"&&parentB.r!=="Mythic","recipe parents must be breedable");
