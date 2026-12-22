@@ -138,11 +138,11 @@ def add_action(rig, name, frames, rotations):
     track.name = name
     track.strips.new(name, frames[0][0], action)
     rig.animation_data.action = None
-    for curve in action.fcurves:
-        for key in curve.keyframe_points:
-            key.interpolation = "BEZIER"
-        if name in ("MW_Idle", "MW_Walk"):
-            curve.modifiers.new("CYCLES")
+    # Action.fcurves is not available on all Blender 4.x action types.
+    # Use the default Bezier interpolation; the client controls looping.
+    for bone in rig.pose.bones:
+        bone.rotation_mode = "XYZ"
+        bone.rotation_euler = (0, 0, 0)
     rotations.append(action)
 
 
