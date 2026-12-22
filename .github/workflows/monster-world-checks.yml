@@ -23,7 +23,7 @@ jobs:
         working-directory: monster-world/server
         run: npm test
       - name: Install Blender for asset smoke test
-        run: sudo apt-get update && sudo apt-get install -y blender
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
       - name: Generate and validate original creature GLB
         run: |
           blender --background --python-exit-code 1 --python monster-world/tools/generate_starter_creature.py -- --output "$RUNNER_TEMP/starter-creature.glb"
