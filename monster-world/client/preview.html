@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142337">
+<title>MONSTER WORLD — 3D Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#101d2c;--panel:#1b3045;--gold:#f0c46a;--text:#f7f3e8;--muted:#b6c5d3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#355b69,#101d2c 72%);color:var(--text);font:14px/1.5 system-ui,Tahoma,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px}header strong{font-size:17px;letter-spacing:.4px}header small{color:var(--muted)}
+main{max-width:560px;margin:auto}.scene-wrap{height:min(59vh,590px);min-height:380px;position:relative;border:1px solid #ffffff30;border-radius:22px;overflow:hidden;background:linear-gradient(#6c9bb0,#c0cda0 65%,#3b7e89);box-shadow:0 18px 55px #0006;isolation:isolate}
+#mw-scene{position:absolute;inset:0}#mw-scene .mw-canvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
+#mw-scene [data-mw-loading]{position:absolute;z-index:2;bottom:12px;left:12px;right:12px;text-align:center;background:#12283bd9;border-radius:30px;padding:8px;color:white;pointer-events:none}
+#mw-scene .mw-world-status{position:absolute;z-index:2;top:12px;right:12px;left:12px;text-align:center;background:#12283bd9;border-radius:30px;padding:7px;color:white;pointer-events:none;font-size:12px}
+.controls{margin-top:14px;background:#1b3045eF;border:1px solid #ffffff20;border-radius:18px;padding:13px}
+.controls h2{font-size:14px;margin:0 0 9px;color:var(--gold)}
+.species{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{border:1px solid #ffffff25;border-radius:12px;background:#29445b;color:white;padding:10px 6px;font:inherit;font-weight:650}
+button.active{background:var(--gold);color:#1c2832;border-color:var(--gold)}
+.actions{display:flex;gap:8px;margin-top:9px}.actions button{flex:1}
+.hint{color:var(--muted);font-size:12px;margin:10px 2px 2px}
+footer{text-align:center;color:#8fa4b6;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<header><strong>🐉 MONSTER WORLD</strong><small>معاينة ثلاثية الأبعاد</small></header>
+<section class="scene-wrap"><div id="mw-scene"><div data-mw-loading>جاري تجهيز الجزيرة والوحش…</div></div></section>
+<section class="controls">
+<h2>جرّب أشكال الوحوش</h2>
+<div class="species" id="species">
+<button class="active" data-species="starter-ember">تنين ناري</button>
+<button data-species="galeowl">طائر الرياح</button>
+<button data-species="bubbleback">مائي</button>
+<button data-species="gloomoth">عثة الظلال</button>
+<button data-species="thornfawn">غزال الغابة</button>
+<button data-species="mossgolem">حارس حجري</button>
+</div>
+<div class="actions"><button id="stage-down">مرحلة أصغر</button><button id="stage-up">تطور الوحش ✨</button></div>
+<p class="hint">اسحب على المشهد لتدوير الكاميرا، واضغط على الوحش للتفاعل معه. دي معاينة رسومية تجريبية؛ تقدم اللعب الحقيقي غير متصل بهذه الصفحة.</p>
+</section>
+<footer>MONSTER WORLD · 3D visual preview</footer>
+</main>
+<script>
+const species={
+"starter-ember":{en:"Ember Drake",ar:"تنين الجمر",el:"Fire",role:"striker"},
+galeowl:{en:"Galeowl",ar:"طائر الرياح",el:"Air",role:"speedster"},
+bubbleback:{en:"Bubbleback",ar:"الدرع المائي",el:"Water",role:"tank"},
+gloomoth:{en:"Gloomoth",ar:"عثة الظلال",el:"Shadow",role:"mage"},
+thornfawn:{en:"Thornfawn",ar:"غزال الشوك",el:"Nature",role:"speedster"},
+mossgolem:{en:"Mossgolem",ar:"حارس الطحالب",el:"Nature",role:"tank"}
+};
+let current="starter-ember",stage=1;
+const state={monsters:[{species_id:current,el:"Fire",stage,level:1}]};
+window.MW={getState:()=>state,getData:()=>({species}),getBattle:()=>null,getBattleLog:()=>[]};
+document.querySelectorAll("[data-species]").forEach(button=>button.addEventListener("click",()=>{
+ current=button.dataset.species;state.monsters[0].species_id=current;state.monsters[0].el=species[current].el;
+ document.querySelectorAll("[data-species]").forEach(b=>b.classList.toggle("active",b===button));
+ document.dispatchEvent(new Event("mw:state"));
+}));
+function setStage(next){stage=Math.max(1,Math.min(3,next));state.monsters[0].stage=stage;state.monsters[0].level=stage*5;document.dispatchEvent(new Event("mw:state"));}
+document.getElementById("stage-down").addEventListener("click",()=>setStage(stage-1));
+document.getElementById("stage-up").addEventListener("click",()=>setStage(stage+1));
+</script>
+<script src="/scene3d.js"></script>
+</body>
+</html>

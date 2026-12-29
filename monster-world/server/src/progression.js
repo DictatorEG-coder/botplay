@@ -9,7 +9,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createProgression(db, { species, recipes = [], evolutions = [] }) {
   const bySp = Object.fromEntries(species.map(s => [s.id, s])), atomic = (...a) => atomicWith(db, ...a);
-  const rec = Object.fromEntries(recipes.map(r => [r.parent_a + "|" + r.parent_b, r]));
+  const rec = Object.fromEntries(recipes.map(r => [[r.parent_a, r.parent_b].sort().join("|"), r]));
   const ledger = (u, type, delta, reason, ref, now) => db.prepare("INSERT INTO ledger (user_id,type,delta,reason,ref_id,created_at) VALUES (?,?,?,?,?,?)").bind(u, type, delta, reason, ref ?? null, now);
   const spend = (u, type, n) => [db.prepare("INSERT OR IGNORE INTO resources (user_id,type,amount) VALUES (?,?,0)").bind(u, type), db.prepare("UPDATE resources SET amount = amount - ? WHERE user_id = ? AND type = ?").bind(n, u, type)];
   const own = async (u, id) => { const m = await db.prepare("SELECT * FROM monsters WHERE id = ? AND owner_id = ?").bind(id, u).first(); if (!m) throw new GameError("not_found"); return m; };

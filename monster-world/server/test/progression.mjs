@@ -1,5 +1,28 @@
-import assert from "node:assert/strict"; import { fresh, T0, k, err, gold, setRes, runner, data } from "./util.mjs"; import { rngFrom, rollBp, levelCap, stats } from "../src/engine.js";
+import assert from "node:assert/strict"; import { fresh, T0, k, err, gold, setRes, runner, data } from "./util.mjs"; import { rngFrom, rollBp, levelCap, stats, makeUnit } from "../src/engine.js";
 const { test, done } = runner(); let tg = 1000;
+
+await test("expanded bestiary: 50 base species, 22 hybrids, form metadata and complete evolution paths", async () => {
+  const { p } = await fresh();
+  const base = data.species.filter(s => !s.hybrid), hybrids = data.species.filter(s => s.hybrid);
+  assert.equal(base.length, 50); assert.equal(hybrids.length, 22);
+  assert.equal(new Set(data.species.map(s => s.id)).size, data.species.length);
+  for (const s of data.species) {
+    assert.ok(s.form, "missing form: " + s.id);
+    assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 2), "missing stage 2: " + s.id);
+    assert.ok(data.evolutions.some(e => e.species === s.id && e.stage === 3), "missing stage 3: " + s.id);
+  }
+  const battleUnit=makeUnit(data.species.find(s=>s.id==="chronodrake"),{id:"test",level:10,stage:3,hue:12,shiny:1,gene_vigor:15,gene_might:15,gene_guard:15,gene_swift:15},[]);
+  assert.deepEqual({sp:battleUnit.sp,stage:battleUnit.stage,hue:battleUnit.hue,shiny:battleUnit.shiny},{sp:"chronodrake",stage:3,hue:12,shiny:1});
+  for (const recipe of data.recipes) {
+    const parentA=data.species.find(s=>s.id===recipe.parent_a),parentB=data.species.find(s=>s.id===recipe.parent_b);
+    assert.ok(parentA&&parentB&&parentA.r!=="Mythic"&&parentB.r!=="Mythic","recipe parents must be breedable");
+    const odds = p.breedTable(recipe.parent_a, recipe.parent_b);
+    assert.equal(odds[recipe.result], recipe.chance_bp);
+    assert.equal(Object.values(odds).reduce((a,b)=>a+b,0),10000);
+    assert.deepEqual(odds,p.breedTable(recipe.parent_b,recipe.parent_a));
+  }
+});
+
 const mk = async (g, el = "Nature") => (await g.createUser({ telegramId: ++tg, name: "u", element: el }, T0)).userId;
 const give = async (db, u, species, o = {}) => { const id = crypto.randomUUID(); await db.prepare("INSERT INTO monsters (id,owner_id,species_id,level,stage,stars,friendship,gene_vigor,gene_might,gene_guard,gene_swift,satiety_ts,origin,created_at,collect_ts,hue,shiny,personality) VALUES (?,?,?,?,?,?,?,15,15,15,15,?, 'test',?,?,?,?,?)")
   .bind(id, u, species, o.level ?? 20, o.stage ?? 2, o.stars ?? 0, o.friendship ?? 100, T0, T0, T0, o.hue ?? 0, o.shiny ?? 0, o.personality ?? "playful").run(); return id; };
@@ -8,7 +31,7 @@ const res = async (g, u, t) => (await g.state(u, T0)).resources[t] ?? 0;
 
 await test("breeding table is published, sums to 100%, and matches the documented rules (hybrid 15%, upgrade 2%, rest split)", () => { const { p: _ } = {}; return fresh().then(({ p }) => {
   for (const a of data.species) for (const b of data.species) assert.equal(Object.values(p.breedTable(a.id, b.id)).reduce((x, y) => x + y, 0), 10000, a.id + b.id);
-  const t = p.breedTable("emberpup", "sproutle"); assert.deepEqual(t, { cinderbloom: 1500, thornfawn: 200, emberpup: 4150, sproutle: 4150 });
+  const t = p.breedTable("emberpup", "sproutle"); assert.deepEqual(t, { cinderbloom: 1500, flarekit: 100, thornfawn: 100, emberpup: 4150, sproutle: 4150 });
   assert.deepEqual(p.breedTable("emberpup", "emberpup"), { emberpup: 9800, cinderwyrm: 100, ...{} }.emberpup ? p.breedTable("emberpup", "emberpup") : {});
   assert.equal(p.breedTable("pebbleroo", "pebbleroo").pebbleroo >= 9700, true);
   const c = {}; for (let i = 0; i < 100000; i++) { const [s] = rollBp(t, rngFrom("b" + i)); c[s] = (c[s] || 0) + 1; } assert.ok(Math.abs(c.cinderbloom / 1000 - 15) < 0.7, "hybrid freq " + c.cinderbloom / 1000); }); });

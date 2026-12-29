@@ -43,7 +43,7 @@ export default {
     const url = new URL(req.url); if (!url.pathname.startsWith("/api/")) return env.ASSETS ? env.ASSETS.fetch(req) : new Response("not found", { status: 404 });
     const g = createGame(env.DB, DATA), isl = createIsland(env.DB, DATA), prog = createProgression(env.DB, DATA), ip = req.headers.get("cf-connecting-ip") || "local", path = url.pathname.slice(5), t = now();
     try {
-      if (path === "data") return out({ species: Object.fromEntries(DATA.species.map(s => [s.id, { en: s.en, ar: s.ar, el: s.el, el2: s.el2, r: s.r, role: s.role, fav: s.fav, hybrid: !!s.hybrid }])), evolutions: DATA.evolutions,
+      if (path === "data") return out({ species: Object.fromEntries(DATA.species.map(s => [s.id, { en: s.en, ar: s.ar, el: s.el, el2: s.el2, r: s.r, role: s.role, form: s.form || "drake", fav: s.fav, hybrid: !!s.hybrid }])), evolutions: DATA.evolutions,
         abilities: Object.fromEntries(abilities.abilities.map(a => [a.id, a.en])), crops: crops.crops, decorations: decorations.decorations, unlocks: DATA.unlocks, buildingLevels: DATA.buildingLevels, eggs: Object.fromEntries(Object.entries(EGGS).filter(([k]) => k !== "starter").map(([k, e]) => [k, { gold: e.gold, gems: e.gems, inc: e.inc, odds: e.odds }])) });
       const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
       if (path === "auth") {

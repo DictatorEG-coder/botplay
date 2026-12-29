@@ -18,12 +18,21 @@
     render();
   }
   function monsters(){
-    return (state().monsters||[]).map(m=>{
+    const owned=state().monsters||[], found=new Set(owned.map(m=>m.species_id));
+    const cards=owned.map(m=>{
       const opts=(data().evolutions||[]).filter(e=>e.species===m.species_id&&e.stage===m.stage+1);
-      return '<section class="card"><div class="row"><b>'+esc(name(m.species_id))+'</b><span>Lv '+m.level+' · Stage '+m.stage+' · ⭐ '+(m.stars||0)+'</span></div><div class="small">Friendship '+m.friendship+' · '+esc(m.state)+'</div>'+
+      const sp=data().species[m.species_id]||{};
+      return '<section class="card"><div class="row"><b>'+esc(name(m.species_id))+'</b><span class="rar '+esc(sp.r||"Common")+'">'+esc(sp.r||"Common")+'</span></div><div class="small">Lv '+m.level+' · Stage '+m.stage+' · '+esc(sp.el||"")+' · ⭐ '+(m.stars||0)+(m.shiny?' · ✨ Shiny':'')+(m.hue?' · Skin '+(m.hue>0?'+':'')+m.hue:'')+'</div><div class="small">Friendship '+m.friendship+' · '+esc(m.state)+'</div>'+
         opts.map(e=>btn("evolve","Evolve → "+esc(e.en)+" · Lv "+e.level_req,'data-id="'+m.id+'" data-path="'+e.path+'" '+(m.level<e.level_req?'disabled':''))).join(" ")+
         (m.stage>=3?btn("ascend","Ascend ⭐",'data-id="'+m.id+'"'):"")+'</section>';
-    }).join("")||'<section class="card">No monsters yet.</section>';
+    }).join("");
+    const catalog=Object.values(data().species||{}).sort((a,b)=>["Common","Uncommon","Rare","Epic","Legendary","Mythic"].indexOf(a.r)-["Common","Uncommon","Rare","Epic","Legendary","Mythic"].indexOf(b.r));
+    const index=catalog.map(sp=>{
+      const isFound=found.has(sp.id);
+      return '<div class="row" style="padding:7px 2px;border-bottom:1px solid #8a5a2b33"><span>'+ (isFound?'🐾':'🔒') +' <b>'+esc(isFound?name(sp.id):"؟؟؟")+'</b><small class="small"> · '+esc(sp.el||"")+(sp.hybrid?' · Hybrid':'')+'</small></span><span class="rar '+esc(sp.r||"Common")+'">'+esc(sp.r||"Common")+'</span></div>';
+    }).join("");
+    return '<section class="card"><div class="row"><b>My Monsters</b><b>'+found.size+' / '+catalog.length+'</b></div>'+ (owned?cards:'') +'</section>'+
+      '<section class="card"><div class="row"><b>Monster Codex · موسوعة الوحوش</b><b>'+catalog.length+' species</b></div><p class="small">اكتشف الأنواع من البيض والتزاوج والاستكشاف. الأنواع غير المكتشفة تظل مخفية الاسم.</p>'+index+'</section>';
   }
   function farm(){
     const plots=island.plots||[], now=window.MW.getTime(), free=Array.from({length:island.plotCount},(_,i)=>i).filter(i=>!plots.some(p=>p.slot===i));
@@ -46,7 +55,18 @@
     return '<section class="card"><b>Breeding Center</b><p class="small">Requires two adult monsters, a Breeding Center, gold and essence. The offspring is sealed until hatch.</p>'+
       '<select class="field" id="fx-a">'+eligible.map(m=>'<option value="'+m.id+'">'+esc(name(m.species_id))+' · Lv '+m.level+'</option>').join("")+'</select>'+
       '<select class="field" id="fx-b">'+eligible.slice(1).map(m=>'<option value="'+m.id+'">'+esc(name(m.species_id))+' · Lv '+m.level+'</option>').join("")+'</select>'+
+      '<div id="breed-odds" class="small" style="margin-top:10px">اختَر وحشين لعرض الاحتمالات.</div>'+
       btn("breed","Start breeding",eligible.length>=2?'':'disabled')+'</section>';
+  }
+  async function showBreedOdds(){
+    const box=$("#breed-odds"),a=$("#fx-a")?.value,b=$("#fx-b")?.value;
+    if(!box||!a||!b){if(box)box.innerHTML='<p class="small">اختَر وحشين بالغين لعرض فرص النتيجة.</p>';return}
+    if(a===b){box.innerHTML='<p class="small">لازم تختار وحشين مختلفين.</p>';return}
+    box.innerHTML='<p class="small">جاري حساب الاحتمالات…</p>';
+    try{
+      const result=await window.MW.api("breed/odds?a="+encodeURIComponent(a)+"&b="+encodeURIComponent(b));
+      box.innerHTML='<b>فرص النتيجة · Result odds</b>'+result.odds.sort((x,y)=>y.bp-x.bp).map(o=>'<div class="row" style="padding:4px 0"><span>'+esc(name(o.species))+'</span><b>'+((o.bp/100).toFixed(2))+'%</b></div>').join("");
+    }catch(err){box.textContent=err.error||"تعذر تحميل الاحتمالات"}
   }
   function train(){
     const eligible=(state().monsters||[]).filter(m=>m.state==="idle");
@@ -60,7 +80,10 @@
     if(!state()||!data())return;
     nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.t===active));
     main.innerHTML=({monsters,farm:()=>island?farm():"Loading…",build:()=>island?build():"Loading…",breed,train:()=>train()})[active]();
+    document.dispatchEvent(new Event("mw:render"));
+    if(active==="breed")showBreedOdds();
   }
+  document.addEventListener("change",e=>{if(e.target.matches("#fx-a,#fx-b"))showBreedOdds()});
   document.addEventListener("click",async e=>{
     const tab=e.target.closest("nav [data-feature-tab]");
     if(tab){active=tab.dataset.featureTab;load();return}
